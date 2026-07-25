@@ -124,22 +124,30 @@ class PageFetcher:
     @staticmethod
     def _result_priority(item: SearchResultItem) -> tuple[int, int]:
         host = (item.url or "").lower()
+        title = (item.title or "").lower()
+        path = host
         boost = 0
-        preferred = (
-            "wikipedia.org",
-            "apple.com",
-            "support.apple.com",
-            "developer.apple.com",
-            "macrumors.com",
-            "theverge.com",
-            "arstechnica.com",
-        )
-        for needle in preferred:
-            if needle in host:
-                boost = 10
-                break
-        # Higher boost first, then better (lower) search rank.
-        return (boost, -int(item.rank or 99))
+        # Prefer encyclopedia / list pages and deep product URLs over homepages and junk.
+        if "wikipedia.org" in host and "list_of_" in path:
+            boost = 18
+        elif "wikipedia.org" in host:
+            boost = 12
+        elif any(
+            junk in host
+            for junk in ("youtube.com", "youtu.be", "pinterest.com", "marketwatch.com", "icloud.com", "twrp.me")
+        ):
+            boost = -5
+        elif "list of" in title and any(noise in title for noise in ("mediatek", "qualcomm", "unlock")):
+            boost = -8
+        elif any(part in path for part in ("/shop/", "/smartphones", "/mobile/", "/products", "/buy-")):
+            boost = 10
+        elif path.rstrip("/").count("/") <= 2 and path.rstrip("/").endswith(
+            (".com", ".com/", "www.apple.com", "www.samsung.com")
+        ):
+            boost = 3  # bare homepage is weak for catalogs
+        else:
+            boost = 5
+        return (boost, -int(item.rank if item.rank is not None else 99))
 
     @staticmethod
     def _extract_text(raw_html: str) -> str:

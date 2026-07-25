@@ -24,8 +24,7 @@ class Synthesizer:
         prior_messages: list[dict] | None = None,
     ) -> str:
         discussion = self._format_events(events)
-        memory_text = self._format_memories(memories)
-        prior_text = self._format_memories(prior_memories or [])
+        # Do not feed research-process memories into the user-facing answer.
         evidence_text = self._format_evidence(evidence_items)
         conversation = self._format_prior_messages(prior_messages or [])
         evidence_count = len(evidence_items or [])
@@ -35,12 +34,13 @@ class Synthesizer:
             logger.info("synthesize with evidence_count=%s", evidence_count)
 
         system_prompt = (
-            "You synthesize multi-agent discussions into a practical final answer. "
-            "Web evidence is authoritative for factual claims about products, dates, and current status. "
-            "Never invent outdated product catalogs when evidence is present."
+            "You write the final user-facing answer. "
+            "Answer the question directly with concrete facts. "
+            "Never replace the answer with a bibliography or 'go visit these websites' instructions. "
+            "Web evidence is authoritative for products, dates, and current status."
         )
         prompt = f"""
-Create the final answer for the user based on the multi-agent discussion and evidence.
+Answer the user's request using the evidence and discussion.
 
 User task:
 {user_input}
@@ -55,30 +55,31 @@ Ambiguity summary:
 {ambiguity_summary}
 
 Evidence count: {evidence_count}
-Evidence (authoritative for facts):
+Evidence (use these facts):
 {evidence_text}
 
-Prior lessons from memory:
-{prior_text}
-
-Discussion:
+Discussion (supporting context only — ignore process talk about where to look):
 {discussion}
 
-Newly saved memories:
-{memory_text}
-
-Output requirements:
-- Give a clear final answer.
-- Prefer evidence-backed facts over agent speculation or memory.
-- When evidence includes years, model names, or current product lines, use those.
-- If evidence is thin or missing dates, say what is unknown instead of inventing a full catalog.
-- Mention source URLs briefly when citing concrete product facts.
-- Include concrete recommendations and key tradeoffs when relevant.
-- Keep it readable and actionable.
-- Continue the conversation naturally when prior turns exist.
+Hard requirements:
+- Answer the user question itself. If they asked for a list, produce a structured list by device type
+  (e.g. smartphones, tablets, watches, earbuds, TVs, appliances, laptops — use categories present in evidence).
+- ONLY include product/series names that appear in the evidence. Do not invent generations.
+- If the user asked for history / since founding / all models ever:
+  - Organize by device type, and under each type list major product LINEAGES/series from evidence
+    (e.g. Galaxy S / A / Z / Note; Galaxy Tab; Galaxy Watch), not only today's storefront SKUs.
+  - Be honest: a literal complete SKU list since company founding is impossible in one answer;
+    give the best evidence-backed catalog by type and note gaps.
+- Prefer CURRENT lines when the user only asked for "current/now". For historical asks, include lineages + a short current snapshot.
+- Put truly vintage one-offs in a separate Historical note if present.
+- If evidence is incomplete, give the best partial list AND clearly say what is missing.
+- Do NOT tell the user to consult brand websites instead of answering.
+- You may cite sources briefly after facts, but sources are not the answer.
+- Ignore discussion points that invent models not present in evidence.
+- Keep it readable and useful.
 """.strip()
 
-        return self.llm.generate(prompt=prompt, system=system_prompt, temperature=0.3)
+        return self.llm.generate(prompt=prompt, system=system_prompt, temperature=0.2)
 
     def direct_answer(self, user_input: str, reason: str) -> str:
         system_prompt = (
@@ -107,31 +108,12 @@ Reply naturally and briefly.
         )
 
     @staticmethod
-    def _format_memories(memories: list[dict] | list[object]) -> str:
-        if not memories:
-            return "No reusable memories saved."
-
-        lines = []
-        for memory in memories:
-            if isinstance(memory, dict):
-                lines.append(
-                    f"- {memory.get('memory_type', 'heuristic')} | {memory.get('lesson', '')} "
-                    f"(trigger: {memory.get('trigger', '')}, confidence: {memory.get('confidence', '')})"
-                )
-            else:
-                lines.append(
-                    f"- {memory.memory_type} | {memory.lesson} "
-                    f"(trigger: {memory.trigger}, confidence: {memory.confidence})"
-                )
-        return "\n".join(lines)
-
-    @staticmethod
     def _format_evidence(evidence_items: list[dict]) -> str:
         if not evidence_items:
-            return "No evidence items available. Do not invent current product catalogs."
+            return "No evidence items available."
         return "\n".join(
             f"- {item['claim']} (source: {item['source_url']}, relevance: {item['relevance_score']})"
-            for item in evidence_items[:10]
+            for item in evidence_items[:12]
         )
 
     @staticmethod

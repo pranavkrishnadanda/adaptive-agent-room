@@ -25,6 +25,7 @@ Rules:
 - Prefer 2 strong queries over many weak ones.
 - Avoid ambiguous phrasing.
 - Prefer concrete subject names.
+- For product catalogs / "list all devices" / history asks, prefer Wikipedia list pages and official product category pages over stock charts, YouTube, or unlock guides.
 - Cover the core fact need first; add one complementary angle if useful.
 - Queries must be good for web search, not chat prompts.
 

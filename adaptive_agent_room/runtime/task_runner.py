@@ -265,6 +265,7 @@ class TaskRunner:
             if prior_messages:
                 mode_decision.suggested_agent_count = min(2, mode_decision.suggested_agent_count or 2)
             prior_memories = await asyncio.to_thread(self.db.get_memory_entries, 8)
+            prior_memories = self._filter_actionable_memories(prior_memories)
             state["prior_memories"] = prior_memories
 
             ambiguity: AmbiguityAssessment | None = None
@@ -531,10 +532,10 @@ class TaskRunner:
                 context.domain,
                 context.phase,
                 all_events,
-                memories,
+                [],  # do not inject newly saved process memories into the user answer
                 evidence_rows,
                 ambiguity_summary,
-                prior_memories,
+                [],  # prior process memories already filtered for agents; keep answer clean
                 prior_messages or [],
             )
             await publish_timing("synthesize", (time.perf_counter() - started) * 1000)
@@ -704,6 +705,33 @@ class TaskRunner:
             )
 
         return all_events
+
+    @staticmethod
+    def _filter_actionable_memories(memories: list[dict]) -> list[dict]:
+        """Drop research-process heuristics that make agents point at websites instead of answering."""
+        banned = (
+            "consult",
+            "cross-reference",
+            "official website",
+            "official sources",
+            "reputable source",
+            "credibility",
+            "verify information",
+            "multiple sources",
+            "start with broad",
+            "outdated sources",
+            "apple.com",
+            "wikipedia",
+        )
+        kept: list[dict] = []
+        for memory in memories:
+            lesson = str(memory.get("lesson", "")).lower()
+            trigger = str(memory.get("trigger", "")).lower()
+            blob = f"{lesson} {trigger}"
+            if any(token in blob for token in banned):
+                continue
+            kept.append(memory)
+        return kept
 
     @staticmethod
     def _ambiguity_summary(ambiguity: AmbiguityAssessment | None, mode: str) -> str:

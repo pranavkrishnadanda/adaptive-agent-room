@@ -137,8 +137,11 @@ Rules:
 - Separate evidence-backed facts, assumptions, and unknowns when relevant.
 - Do not invent facts when evidence is missing.
 - Prefer evidence claims over memory or speculation for product lists, dates, and current models.
+- When the user asks for a list/catalog, put concrete product names from evidence into your content — do not only propose where to look next.
+- Only mention model names that appear in the Evidence items. Do not invent newer generations.
+- Do not write process-only advice like "consult Apple.com" or "cross-reference Wikipedia" unless you also include concrete facts from evidence.
 - Reference source URLs when practical.
-- Apply prior lessons when their triggers match.
+- Apply prior lessons when their triggers match, but never let process lessons replace answering the user.
 - If you disagree, be specific.
 - If you need more information, ask a precise question.
 - Prefer practical progress over abstract commentary.

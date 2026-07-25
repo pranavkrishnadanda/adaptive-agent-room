@@ -39,6 +39,9 @@ Return JSON only with this shape:
 }}
 
 Only include lessons that are generalizable beyond this exact task.
+Do NOT store research-process advice such as "consult official websites", "cross-reference sources",
+"verify credibility", or "start with broad sources". Those are not useful product lessons.
+Prefer domain substance (product patterns, technical tradeoffs, decision criteria).
 
 User task:
 {user_input}
