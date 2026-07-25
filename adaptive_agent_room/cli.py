@@ -18,12 +18,12 @@ def summarize_events(events: list[dict]) -> str:
             f"Round {event['round_number']} | {event['agent_name']} ({event['agent_role']}) | "
             f"{event['event_type']}: {event['content']}"
         )
-    return "\n".join(lines)
+    return "\n".join(lines) if lines else "No discussion events (direct or clarify path)."
 
 
 def summarize_sources(results: list[SearchResultItem]) -> str:
     if not results:
-        return "No sources found."
+        return "No sources found (research skipped or empty)."
     lines = []
     seen_urls: set[str] = set()
     for item in results:
@@ -65,6 +65,7 @@ def main() -> None:
 
     task_id = asyncio.run(runner.create_task(user_input))
     state = asyncio.run(runner.run_task(task_id, user_input))
+    mode = state["interaction_mode"]
     ambiguity = state["ambiguity"]
     queries = state["queries"]
     search_results = state["search_results"]
@@ -76,44 +77,73 @@ def main() -> None:
     final_answer = state["final_answer"]
     errors = state["errors"]
 
-    print_header("Ambiguity Detection")
-    print(f"Ambiguity detected: {ambiguity.ambiguity_detected}")
-    print(f"Possible meanings: {', '.join(ambiguity.possible_meanings) if ambiguity.possible_meanings else 'none'}")
-    print(f"Likely meaning: {ambiguity.likely_meaning}")
-    print(f"Confidence: {ambiguity.confidence}")
-    print(f"Should ask user: {ambiguity.should_ask_user}")
-    print(f"Search hint: {ambiguity.search_hint or 'none'}")
+    print_header("Interaction Mode")
+    if mode:
+        print(f"Mode: {mode.mode}")
+        print(f"Reason: {mode.reason}")
+        print(f"Needs web: {mode.needs_web}")
+        print(f"Suggested agents: {mode.suggested_agent_count}")
+        print(f"Confidence: {mode.confidence}")
+        if mode.clarifying_question:
+            print(f"Clarifying question: {mode.clarifying_question}")
+    else:
+        print("No mode decision recorded.")
 
-    print_header("Search Queries")
-    for query in queries:
-        print(f"- {query}")
+    if ambiguity is not None:
+        print_header("Ambiguity Detection")
+        print(f"Ambiguity detected: {ambiguity.ambiguity_detected}")
+        print(
+            f"Possible meanings: "
+            f"{', '.join(ambiguity.possible_meanings) if ambiguity.possible_meanings else 'none'}"
+        )
+        print(f"Likely meaning: {ambiguity.likely_meaning}")
+        print(f"Confidence: {ambiguity.confidence}")
+        print(f"Should ask user: {ambiguity.should_ask_user}")
+        print(f"Search hint: {ambiguity.search_hint or 'none'}")
 
-    print_header("Top Sources")
-    print(summarize_sources(search_results))
+    if mode and mode.mode == "research":
+        print_header("Search Queries")
+        if queries:
+            for query in queries:
+                print(f"- {query}")
+        else:
+            print("No queries generated.")
 
-    print_header("Evidence Items")
-    print(summarize_evidence(evidence_items))
+        print_header("Top Sources")
+        print(summarize_sources(search_results))
 
-    print_header("Research Errors")
-    print(summarize_errors(errors))
+        print_header("Evidence Items")
+        print(summarize_evidence(evidence_items))
 
-    print_header("Detected Context")
-    print(f"Phase: {context.phase}")
-    print(f"Domain: {context.domain}")
-    print(f"Complexity: {context.complexity}")
-    print(f"Risks: {', '.join(context.risks) if context.risks else 'none'}")
+        print_header("Research Errors")
+        print(summarize_errors(errors))
+    elif errors:
+        print_header("Errors")
+        print(summarize_errors(errors))
 
-    print_header("Created Agents")
-    for agent in agents:
-        print(f"- {agent.agent_name} | {agent.agent_role} | {agent.responsibility}")
+    if context is not None:
+        print_header("Detected Context")
+        print(f"Phase: {context.phase}")
+        print(f"Domain: {context.domain}")
+        print(f"Complexity: {context.complexity}")
+        print(f"Risks: {', '.join(context.risks) if context.risks else 'none'}")
 
-    print_header("Discussion Summary")
-    print(summarize_events(events))
+    if agents:
+        print_header("Created Agents")
+        for agent in agents:
+            print(f"- {agent.agent_name} | {agent.agent_role} | {agent.responsibility}")
+
+    if events:
+        print_header("Discussion Summary")
+        print(summarize_events(events))
 
     print_header("Saved Memories")
     if memories:
         for memory in memories:
-            print(f"- {memory.memory_type} | {memory.lesson} | trigger: {memory.trigger} | confidence: {memory.confidence}")
+            print(
+                f"- {memory.memory_type} | {memory.lesson} | "
+                f"trigger: {memory.trigger} | confidence: {memory.confidence}"
+            )
     else:
         print("No reusable memories saved.")
 

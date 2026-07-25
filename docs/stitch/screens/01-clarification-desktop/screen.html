@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clarification</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#abcbe0",
+                        "surface-variant": "#30353b",
+                        "primary-fixed": "#cae8ef",
+                        "primary-container": "#0d2a30",
+                        "primary": "#afcbd3",
+                        "on-primary": "#19343a",
+                        "surface-container-high": "#252a30",
+                        "secondary-container": "#2b4a5c",
+                        "surface-tint": "#afcbd3",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#0f1419",
+                        "surface-bright": "#353a3f",
+                        "tertiary-fixed-dim": "#b8cac9",
+                        "surface-container": "#1b2025",
+                        "inverse-on-surface": "#2c3136",
+                        "on-secondary-container": "#9ab9ce",
+                        "on-secondary-fixed": "#001e2c",
+                        "outline-variant": "#42484a",
+                        "on-primary-fixed-variant": "#304b51",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#171c21",
+                        "on-tertiary-container": "#809190",
+                        "secondary-fixed": "#c7e7fd",
+                        "surface-container-lowest": "#0a0f13",
+                        "on-tertiary": "#233333",
+                        "on-tertiary-fixed": "#0e1e1e",
+                        "inverse-primary": "#486369",
+                        "tertiary": "#b8cac9",
+                        "on-surface-variant": "#c1c7c9",
+                        "on-primary-container": "#769299",
+                        "surface": "#0f1419",
+                        "on-surface": "#dee3ea",
+                        "background": "#0f1419",
+                        "on-secondary": "#133445",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#afcbd3",
+                        "secondary-fixed-dim": "#abcbe0",
+                        "on-primary-fixed": "#011f25",
+                        "on-secondary-fixed-variant": "#2b4a5c",
+                        "on-tertiary-fixed-variant": "#3a4a49",
+                        "tertiary-fixed": "#d4e6e5",
+                        "tertiary-container": "#192929",
+                        "inverse-surface": "#dee3ea",
+                        "outline": "#8b9294",
+                        "error": "#ffb4ab",
+                        "on-background": "#dee3ea",
+                        "surface-container-highest": "#30353b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Playfair Display"],
+                        "code-block": ["JetBrains Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Playfair Display"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-block": ["14px", { "lineHeight": "1.7", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background: radial-gradient(circle at 50% 50%, theme('colors.surface-container-low') 0%, theme('colors.surface-container-lowest') 100%);
+            min-height: 100vh;
+        }
+        
+        .ghost-input:focus {
+            outline: none;
+            border-color: theme('colors.primary');
+            box-shadow: 0 0 15px -5px theme('colors.primary');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased overflow-hidden flex items-center justify-center">
+<!-- Ambient Background Effect -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-container/20 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-secondary-container/10 rounded-full blur-[80px]"></div>
+</div>
+<!-- Main Container -->
+<main class="relative z-10 w-full max-w-2xl px-gutter mx-auto flex flex-col items-center text-center">
+<!-- Brand / System Indicator -->
+<div class="mb-12 flex items-center gap-3 opacity-60">
+<span class="material-symbols-outlined text-primary font-headline-lg text-headline-lg">adjust</span>
+<span class="font-label-sm text-label-sm text-primary tracking-widest uppercase">System-1</span>
+</div>
+<!-- Clarifying Question -->
+<h1 class="font-display-lg text-display-lg text-on-surface mb-8 tracking-tight">
+            Should the data extraction prioritize speed or comprehensiveness?
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-12 max-w-lg mx-auto">
+            This will adjust the processing parameters for the current task batch. Comprehensive extraction takes roughly 3x longer.
+        </p>
+<!-- Input Area -->
+<div class="w-full relative group">
+<div class="absolute -inset-0.5 bg-gradient-to-r from-primary-container to-secondary-container rounded-lg blur opacity-30 group-focus-within:opacity-100 transition duration-1000 group-focus-within:duration-200"></div>
+<div class="relative bg-surface-container/80 backdrop-blur-xl border border-outline-variant/30 rounded-lg p-2 flex items-center gap-4 transition-all duration-300">
+<input autofocus="" class="ghost-input w-full bg-transparent border-none text-on-surface font-body-md placeholder-on-surface-variant/50 focus:ring-0 px-4 py-3" placeholder="Specify preference..." type="text"/>
+<button class="bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/50 transition-colors duration-300 rounded px-6 py-3 font-label-sm text-label-sm flex items-center gap-2 whitespace-nowrap">
+                    Continue
+                    <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Quick Options -->
+<div class="mt-8 flex gap-4 w-full justify-center">
+<button class="px-4 py-2 rounded-full border border-outline-variant/50 text-on-surface-variant font-code-block text-code-block text-xs hover:bg-surface-variant/30 hover:text-primary transition-all duration-300">
+                Speed
+            </button>
+<button class="px-4 py-2 rounded-full border border-outline-variant/50 text-on-surface-variant font-code-block text-code-block text-xs hover:bg-surface-variant/30 hover:text-primary transition-all duration-300">
+                Comprehensiveness
+            </button>
+</div>
+</main>
+</body></html>

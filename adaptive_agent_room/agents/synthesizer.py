@@ -16,9 +16,11 @@ class Synthesizer:
         memories: list[dict] | list[object],
         evidence_items: list[dict],
         ambiguity_summary: str,
+        prior_memories: list[dict] | None = None,
     ) -> str:
         discussion = self._format_events(events)
         memory_text = self._format_memories(memories)
+        prior_text = self._format_memories(prior_memories or [])
         evidence_text = self._format_evidence(evidence_items)
         system_prompt = "You synthesize multi-agent discussions into a practical final answer."
         prompt = f"""
@@ -36,10 +38,13 @@ Ambiguity summary:
 Evidence:
 {evidence_text}
 
+Prior lessons from memory:
+{prior_text}
+
 Discussion:
 {discussion}
 
-Saved memories:
+Newly saved memories:
 {memory_text}
 
 Output requirements:
@@ -51,6 +56,23 @@ Output requirements:
 """.strip()
 
         return self.llm.generate(prompt=prompt, system=system_prompt, temperature=0.3)
+
+    def direct_answer(self, user_input: str, reason: str) -> str:
+        system_prompt = (
+            "You give a brief, friendly, direct answer. "
+            "Do not invent a multi-agent discussion. Keep it short."
+        )
+        prompt = f"""
+The system classified this message as a direct reply (no agent room, no web research).
+
+Classification reason: {reason}
+
+User message:
+{user_input}
+
+Reply naturally and briefly.
+""".strip()
+        return self.llm.generate(prompt=prompt, system=system_prompt, temperature=0.4)
 
     @staticmethod
     def _format_events(events: list[dict]) -> str:

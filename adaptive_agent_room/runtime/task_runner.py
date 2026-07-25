@@ -7,11 +7,12 @@ from typing import Awaitable, Callable
 from adaptive_agent_room.agents.agent_factory import AgentFactory
 from adaptive_agent_room.agents.agent_room import AgentRoom
 from adaptive_agent_room.agents.context_analyzer import ContextAnalyzer
+from adaptive_agent_room.agents.interaction_mode import InteractionModeDetector
 from adaptive_agent_room.agents.memory_observer import MemoryObserver
 from adaptive_agent_room.agents.synthesizer import Synthesizer
 from adaptive_agent_room.db import Database
 from adaptive_agent_room.llm.client import build_llm_client
-from adaptive_agent_room.models import AppConfig, SearchDebugEvent
+from adaptive_agent_room.models import AmbiguityAssessment, AppConfig, ContextAnalysis, SearchDebugEvent
 from adaptive_agent_room.research.ambiguity_detector import AmbiguityDetector
 from adaptive_agent_room.research.evidence_extractor import EvidenceExtractor
 from adaptive_agent_room.research.page_fetcher import PageFetcher
@@ -35,6 +36,7 @@ class TaskRunner:
             api_key=config.llm_api_key,
             timeout=config.llm_timeout_seconds,
         )
+        self.interaction_mode_detector = InteractionModeDetector(llm, config.max_agents)
         self.ambiguity_detector = AmbiguityDetector(llm)
         self.query_planner = SearchQueryPlanner(llm, config.max_queries)
         self.web_search = WebSearch(config.searxng_base_url, config.max_results_per_query)
@@ -54,10 +56,12 @@ class TaskRunner:
         state: dict = {
             "task_id": task_id,
             "user_input": user_input,
+            "interaction_mode": None,
             "ambiguity": None,
             "queries": [],
             "search_results": [],
             "evidence_items": [],
+            "prior_memories": [],
             "context": None,
             "agents": [],
             "events": [],
@@ -87,77 +91,135 @@ class TaskRunner:
             await publish("error", payload)
 
         try:
-            ambiguity = await asyncio.to_thread(self.ambiguity_detector.analyze, user_input)
-            state["ambiguity"] = ambiguity
+            mode_decision = await asyncio.to_thread(self.interaction_mode_detector.classify, user_input)
+            state["interaction_mode"] = mode_decision
             await publish(
-                "ambiguity_detection",
+                "interaction_mode",
                 {
-                    "ambiguity_detected": ambiguity.ambiguity_detected,
-                    "possible_meanings": ambiguity.possible_meanings,
-                    "likely_meaning": ambiguity.likely_meaning,
-                    "confidence": ambiguity.confidence,
-                    "should_ask_user": ambiguity.should_ask_user,
-                    "search_hint": ambiguity.search_hint,
+                    "mode": mode_decision.mode,
+                    "reason": mode_decision.reason,
+                    "needs_web": mode_decision.needs_web,
+                    "suggested_agent_count": mode_decision.suggested_agent_count,
+                    "confidence": mode_decision.confidence,
+                    "clarifying_question": mode_decision.clarifying_question,
                 },
             )
 
-            queries = await asyncio.to_thread(
-                self.query_planner.plan_queries,
-                user_input,
-                ambiguity.likely_meaning,
-                ambiguity.likely_meaning,
-                ambiguity.search_hint,
-            )
-            state["queries"] = queries
-            await asyncio.to_thread(self.db.save_research_queries, task_id, queries)
-            for query in queries:
-                await publish("search_query", {"query": query})
+            if mode_decision.mode == "direct":
+                final_answer = await asyncio.to_thread(
+                    self.synthesizer.direct_answer,
+                    user_input,
+                    mode_decision.reason,
+                )
+                state["final_answer"] = final_answer
+                await publish("final_answer", {"answer": final_answer})
+                return state
 
-            search_results, search_debug = await asyncio.to_thread(self.web_search.search_with_debug, task_id, queries)
-            await asyncio.to_thread(self.db.save_search_results, search_results)
-            state["search_results"] = search_results
-            for debug_event in search_debug:
-                await publish_error(debug_event)
-            for result in search_results:
+            if mode_decision.mode == "clarify":
+                question = mode_decision.clarifying_question or "Could you clarify what you want help with?"
+                await publish("clarification", {"question": question, "reason": mode_decision.reason})
+                state["final_answer"] = question
+                await publish("final_answer", {"answer": question})
+                return state
+
+            prior_memories = await asyncio.to_thread(self.db.get_memory_entries, 8)
+            state["prior_memories"] = prior_memories
+
+            ambiguity: AmbiguityAssessment | None = None
+            evidence_rows: list[dict] = []
+
+            if mode_decision.mode == "research":
+                ambiguity = await asyncio.to_thread(self.ambiguity_detector.analyze, user_input)
+                state["ambiguity"] = ambiguity
                 await publish(
-                    "search_result",
+                    "ambiguity_detection",
                     {
-                        "query_text": result.query_text,
-                        "title": result.title,
-                        "url": result.url,
-                        "snippet": result.snippet,
-                        "rank": result.rank,
+                        "ambiguity_detected": ambiguity.ambiguity_detected,
+                        "possible_meanings": ambiguity.possible_meanings,
+                        "likely_meaning": ambiguity.likely_meaning,
+                        "confidence": ambiguity.confidence,
+                        "should_ask_user": ambiguity.should_ask_user,
+                        "search_hint": ambiguity.search_hint,
                     },
                 )
 
-            pages, page_debug = await asyncio.to_thread(self.page_fetcher.fetch_with_debug, task_id, search_results)
-            await asyncio.to_thread(self.db.save_fetched_pages, pages)
-            for debug_event in page_debug:
-                await publish_error(debug_event)
+                if ambiguity.should_ask_user:
+                    question = (
+                        f"Before I research this, which meaning did you intend? "
+                        f"Likely options: {', '.join(ambiguity.possible_meanings) or ambiguity.likely_meaning}"
+                    )
+                    await publish("clarification", {"question": question, "reason": "Ambiguity too high for research."})
+                    state["final_answer"] = question
+                    await publish("final_answer", {"answer": question})
+                    return state
 
-            evidence_items, evidence_debug = await asyncio.to_thread(
-                self.evidence_extractor.extract_with_debug,
-                task_id,
-                user_input,
-                pages,
-            )
-            await asyncio.to_thread(self.db.save_evidence_items, evidence_items)
-            for debug_event in evidence_debug:
-                await publish_error(debug_event)
-
-            evidence_rows = await asyncio.to_thread(self.db.get_evidence_items, task_id, 10)
-            state["evidence_items"] = evidence_rows
-            for evidence in evidence_rows:
-                await publish(
-                    "evidence_item",
-                    {
-                        "source_url": evidence["source_url"],
-                        "claim": evidence["claim"],
-                        "relevance_score": float(evidence["relevance_score"]),
-                    },
+                queries = await asyncio.to_thread(
+                    self.query_planner.plan_queries,
+                    user_input,
+                    ambiguity.likely_meaning,
+                    ambiguity.likely_meaning,
+                    ambiguity.search_hint,
                 )
+                state["queries"] = queries
+                await asyncio.to_thread(self.db.save_research_queries, task_id, queries)
+                for query in queries:
+                    await publish("search_query", {"query": query})
 
-            context = await asyncio.to_thread(self.context_analyzer.analyze, user_input, ambiguity, evidence_rows)
+                search_results, search_debug = await asyncio.to_thread(
+                    self.web_search.search_with_debug, task_id, queries
+                )
+                await asyncio.to_thread(self.db.save_search_results, search_results)
+                state["search_results"] = search_results
+                for debug_event in search_debug:
+                    await publish_error(debug_event)
+                for result in search_results:
+                    await publish(
+                        "search_result",
+                        {
+                            "query_text": result.query_text,
+                            "title": result.title,
+                            "url": result.url,
+                            "snippet": result.snippet,
+                            "rank": result.rank,
+                        },
+                    )
+
+                pages, page_debug = await asyncio.to_thread(
+                    self.page_fetcher.fetch_with_debug, task_id, search_results
+                )
+                await asyncio.to_thread(self.db.save_fetched_pages, pages)
+                for debug_event in page_debug:
+                    await publish_error(debug_event)
+
+                evidence_items, evidence_debug = await asyncio.to_thread(
+                    self.evidence_extractor.extract_with_debug,
+                    task_id,
+                    user_input,
+                    pages,
+                )
+                await asyncio.to_thread(self.db.save_evidence_items, evidence_items)
+                for debug_event in evidence_debug:
+                    await publish_error(debug_event)
+
+                evidence_rows = await asyncio.to_thread(self.db.get_evidence_items, task_id, 10)
+                state["evidence_items"] = evidence_rows
+                for evidence in evidence_rows:
+                    await publish(
+                        "evidence_item",
+                        {
+                            "source_url": evidence["source_url"],
+                            "claim": evidence["claim"],
+                            "relevance_score": float(evidence["relevance_score"]),
+                        },
+                    )
+
+            context = await asyncio.to_thread(
+                self.context_analyzer.analyze,
+                user_input,
+                ambiguity,
+                evidence_rows,
+                prior_memories,
+            )
             await asyncio.to_thread(
                 self.db.update_task_context,
                 task_id,
@@ -177,6 +239,7 @@ class TaskRunner:
                 },
             )
 
+            target_count = self._resolve_agent_count(mode_decision.suggested_agent_count, context)
             agents = await asyncio.to_thread(
                 self.agent_factory.create_agents,
                 user_input,
@@ -185,6 +248,8 @@ class TaskRunner:
                 context.complexity,
                 context.risks,
                 evidence_rows,
+                target_count,
+                prior_memories,
             )
             await asyncio.to_thread(self.db.save_agents, task_id, agents)
             state["agents"] = agents
@@ -203,7 +268,9 @@ class TaskRunner:
             all_events: list[dict] = []
             for round_number in range(1, self.config.max_rounds + 1):
                 for agent in agents:
-                    recent_events = await asyncio.to_thread(self.db.get_recent_events, task_id, self.config.max_events_context)
+                    recent_events = await asyncio.to_thread(
+                        self.db.get_recent_events, task_id, self.config.max_events_context
+                    )
                     event = await asyncio.to_thread(
                         self.agent_room.generate_event,
                         task_id,
@@ -213,6 +280,7 @@ class TaskRunner:
                         agent,
                         recent_events,
                         evidence_rows,
+                        prior_memories,
                     )
                     await asyncio.to_thread(self.db.save_event, event)
                     event_payload = {
@@ -226,11 +294,7 @@ class TaskRunner:
                     await publish("agent_event", event_payload)
             state["events"] = all_events
 
-            ambiguity_summary = (
-                f"ambiguity_detected={ambiguity.ambiguity_detected}; likely_meaning={ambiguity.likely_meaning}; "
-                f"confidence={ambiguity.confidence}; should_ask_user={ambiguity.should_ask_user}; "
-                f"possible_meanings={', '.join(ambiguity.possible_meanings) if ambiguity.possible_meanings else 'none'}"
-            )
+            ambiguity_summary = self._ambiguity_summary(ambiguity, mode_decision.mode)
             memories = await asyncio.to_thread(
                 self.memory_observer.extract_memories,
                 user_input,
@@ -261,11 +325,37 @@ class TaskRunner:
                 memories,
                 evidence_rows,
                 ambiguity_summary,
+                prior_memories,
             )
             state["final_answer"] = final_answer
             await publish("final_answer", {"answer": final_answer})
             return state
         except Exception as exc:
-            await publish("error", {"stage": "task_runner", "level": "error", "message": str(exc), "details": ""})
-            state["errors"].append({"stage": "task_runner", "level": "error", "message": str(exc), "details": ""})
+            await publish(
+                "error",
+                {"stage": "task_runner", "level": "error", "message": str(exc), "details": ""},
+            )
+            state["errors"].append(
+                {"stage": "task_runner", "level": "error", "message": str(exc), "details": ""}
+            )
             return state
+
+    def _resolve_agent_count(self, suggested: int, context: ContextAnalysis) -> int:
+        count = suggested if suggested > 0 else 2
+        if context.complexity == "low":
+            count = min(count, 2)
+        elif context.complexity == "high":
+            count = max(count, min(3, self.config.max_agents))
+        return max(1, min(self.config.max_agents, count))
+
+    @staticmethod
+    def _ambiguity_summary(ambiguity: AmbiguityAssessment | None, mode: str) -> str:
+        if ambiguity is None:
+            return f"mode={mode}; research skipped; no ambiguity assessment"
+        return (
+            f"mode={mode}; ambiguity_detected={ambiguity.ambiguity_detected}; "
+            f"likely_meaning={ambiguity.likely_meaning}; confidence={ambiguity.confidence}; "
+            f"should_ask_user={ambiguity.should_ask_user}; "
+            f"possible_meanings="
+            f"{', '.join(ambiguity.possible_meanings) if ambiguity.possible_meanings else 'none'}"
+        )

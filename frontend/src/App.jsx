@@ -1,18 +1,18 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { connectTaskSocket, createTask } from "./api";
-import Header from "./components/Header.jsx";
-import ChatInput from "./components/ChatInput.jsx";
-import AgentStatusBar from "./components/AgentStatusBar.jsx";
-import AgentTimeline from "./components/AgentTimeline.jsx";
-import FinalAnswer from "./components/FinalAnswer.jsx";
-import ResearchStatus from "./components/ResearchStatus.jsx";
-import MemoryNotice from "./components/MemoryNotice.jsx";
+import HomeAsk from "./components/HomeAsk.jsx";
+import TopBar from "./components/TopBar.jsx";
+import RoomLive from "./components/RoomLive.jsx";
+import AnswerView from "./components/AnswerView.jsx";
+import ClarificationView from "./components/ClarificationView.jsx";
 import DeveloperPanel from "./components/DeveloperPanel.jsx";
+import "./app-layout.css";
 
 const initialState = {
   taskId: "",
   running: false,
   developerMode: false,
+  interactionMode: null,
   ambiguity: null,
   context: null,
   queries: [],
@@ -26,19 +26,36 @@ const initialState = {
   finalAnswer: "",
   rawEvents: [],
   userInput: "",
+  sourcesOpen: false,
 };
 
 export default function App() {
   const [state, setState] = useState(initialState);
   const [inputValue, setInputValue] = useState("");
+  const [clarifyReply, setClarifyReply] = useState("");
   const socketRef = useRef(null);
 
-  async function handleRun() {
-    const trimmed = inputValue.trim();
+  const view = useMemo(() => {
+    if (state.developerMode) return "developer";
+    if (!state.taskId && !state.running && !state.finalAnswer) return "home";
+    if (state.interactionMode?.mode === "clarify" && state.finalAnswer) return "clarify";
+    if (state.finalAnswer && !state.running) return "answer";
+    return "room";
+  }, [state]);
+
+  async function startTask(prompt) {
+    const trimmed = prompt.trim();
     if (!trimmed) return;
 
     socketRef.current?.close();
-    setState({ ...initialState, running: true, developerMode: state.developerMode, userInput: trimmed });
+    setState((current) => ({
+      ...initialState,
+      running: true,
+      developerMode: current.developerMode,
+      userInput: trimmed,
+      sourcesOpen: false,
+    }));
+    setClarifyReply("");
 
     try {
       const { task_id: taskId } = await createTask(trimmed);
@@ -49,9 +66,9 @@ export default function App() {
           {
             id: `system-${Date.now()}`,
             speakerType: "system",
-            name: "System",
-            role: "Room Coordinator",
-            badge: "room",
+            name: "Coordinator",
+            role: "Room",
+            badge: "opening",
             content: "Creating the right agent room for your question.",
           },
         ],
@@ -59,12 +76,8 @@ export default function App() {
 
       socketRef.current = connectTaskSocket(
         taskId,
-        (message) => {
-          setState((current) => reduceMessage(current, message));
-        },
-        () => {
-          setState((current) => ({ ...current, running: false }));
-        }
+        (message) => setState((current) => reduceMessage(current, message)),
+        () => setState((current) => ({ ...current, running: false }))
       );
     } catch (error) {
       setState((current) => ({
@@ -72,60 +85,114 @@ export default function App() {
         running: false,
         errors: [
           ...current.errors,
-          {
-            stage: "task_creation",
-            level: "error",
-            message: error.message,
-            details: "",
-          },
+          { stage: "task_creation", level: "error", message: error.message, details: "" },
+        ],
+        timeline: [
+          ...current.timeline,
+          makeSystemMessage("System", "Error", "error", error.message),
         ],
       }));
     }
   }
 
-  function toggleDeveloperMode() {
-    setState((current) => ({ ...current, developerMode: !current.developerMode }));
+  function handleRun() {
+    startTask(inputValue);
+  }
+
+  function handleNewQuestion() {
+    socketRef.current?.close();
+    setInputValue("");
+    setClarifyReply("");
+    setState((current) => ({ ...initialState, developerMode: current.developerMode }));
+  }
+
+  function handleFollowUp() {
+    setInputValue("");
+    setState((current) => ({
+      ...initialState,
+      developerMode: current.developerMode,
+    }));
+  }
+
+  function handleClarifyContinue() {
+    const combined = `${state.userInput}\n\nClarification: ${clarifyReply.trim()}`;
+    setInputValue(combined);
+    startTask(combined);
+  }
+
+  if (view === "developer") {
+    return (
+      <DeveloperPanel
+        taskId={state.taskId}
+        interactionMode={state.interactionMode}
+        ambiguity={state.ambiguity}
+        context={state.context}
+        queries={state.queries}
+        sources={state.searchResults}
+        evidenceItems={state.evidenceItems}
+        errors={state.errors}
+        rawEvents={state.rawEvents}
+        onReturn={() => setState((current) => ({ ...current, developerMode: false }))}
+      />
+    );
+  }
+
+  if (view === "home") {
+    return (
+      <HomeAsk
+        value={inputValue}
+        onChange={setInputValue}
+        onRun={handleRun}
+        running={state.running}
+        onOpenDeveloper={() => setState((current) => ({ ...current, developerMode: true }))}
+      />
+    );
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.shell}>
-        <Header developerMode={state.developerMode} onToggleDeveloperMode={toggleDeveloperMode} />
+    <div className="workspace atmospheric">
+      <TopBar
+        onNewQuestion={handleNewQuestion}
+        developerMode={state.developerMode}
+        onToggleDeveloper={() => setState((current) => ({ ...current, developerMode: !current.developerMode }))}
+      />
 
-        <div style={styles.mainColumn}>
-          <ChatInput value={inputValue} onChange={setInputValue} onRun={handleRun} running={state.running} />
-
-          <ResearchStatus
+      <main className="workspace-main">
+        {view === "clarify" && (
+          <ClarificationView
+            question={state.finalAnswer}
+            value={clarifyReply}
+            onChange={setClarifyReply}
+            onContinue={handleClarifyContinue}
             running={state.running}
+          />
+        )}
+
+        {view === "room" && (
+          <RoomLive
+            interactionMode={state.interactionMode}
+            agents={state.agents}
+            agentStatuses={state.agentStatuses}
+            timeline={state.timeline}
+            sourcesOpen={state.sourcesOpen}
+            onToggleSources={() => setState((current) => ({ ...current, sourcesOpen: !current.sourcesOpen }))}
+            queries={state.queries}
             searchResults={state.searchResults}
             evidenceItems={state.evidenceItems}
-            queries={state.queries}
-            errors={state.errors}
+            running={state.running}
           />
+        )}
 
-          <AgentStatusBar agents={state.agents} statuses={state.agentStatuses} running={state.running} />
-
-          <AgentTimeline timeline={state.timeline} running={state.running} />
-
-          <MemoryNotice memories={state.memories} />
-
-          <FinalAnswer answer={state.finalAnswer} running={state.running} />
-
-          {state.developerMode && (
-            <DeveloperPanel
-              taskId={state.taskId}
-              ambiguity={state.ambiguity}
-              context={state.context}
-              queries={state.queries}
-              sources={state.searchResults}
-              evidenceItems={state.evidenceItems}
-              errors={state.errors}
-              rawEvents={state.rawEvents}
-            />
-          )}
-        </div>
-
-      </div>
+        {view === "answer" && (
+          <AnswerView
+            answer={state.finalAnswer}
+            memories={state.memories}
+            userInput={state.userInput}
+            onFollowUp={handleFollowUp}
+            onNewQuestion={handleNewQuestion}
+          />
+        )}
+      </main>
     </div>
   );
 }
@@ -138,6 +205,32 @@ function reduceMessage(state, message) {
   const { type, payload } = message;
 
   switch (type) {
+    case "interaction_mode": {
+      nextState.interactionMode = payload;
+      const modeLabels = {
+        direct: "Answering directly — no agent room needed.",
+        clarify: "Need a bit more clarity before continuing.",
+        think: "Thinking it through with a temporary agent room (no web search).",
+        research: "Gathering evidence first, then opening an agent room.",
+      };
+      nextState.timeline = [
+        ...nextState.timeline,
+        makeSystemMessage(
+          "Coordinator",
+          "Interaction Mode",
+          payload.mode || "mode",
+          modeLabels[payload.mode] || payload.reason || "Choosing how to respond."
+        ),
+      ];
+      if (payload.needs_web) nextState.sourcesOpen = false;
+      return nextState;
+    }
+    case "clarification":
+      nextState.timeline = [
+        ...nextState.timeline,
+        makeSystemMessage("Coordinator", "Clarification", "clarify", payload.question),
+      ];
+      return nextState;
     case "ambiguity_detection":
       nextState.ambiguity = payload;
       nextState.timeline = [
@@ -173,17 +266,17 @@ function reduceMessage(state, message) {
       nextState.context = payload;
       return nextState;
     case "agent_created": {
-      const agents = [...state.agents, payload];
-      const statuses = { ...state.agentStatuses, [payload.agent_name]: "waiting" };
-      nextState.agents = agents;
-      nextState.agentStatuses = statuses;
+      nextState.agents = [...state.agents, payload];
+      nextState.agentStatuses = { ...state.agentStatuses, [payload.agent_name]: "waiting" };
       return nextState;
     }
     case "agent_event": {
-      const statuses = Object.fromEntries(
-        state.agents.map((agent) => [agent.agent_name, agent.agent_name === payload.agent_name ? "speaking" : "waiting"])
+      nextState.agentStatuses = Object.fromEntries(
+        state.agents.map((agent) => [
+          agent.agent_name,
+          agent.agent_name === payload.agent_name ? "speaking" : "waiting",
+        ])
       );
-      nextState.agentStatuses = statuses;
       nextState.timeline = [
         ...nextState.timeline,
         {
@@ -202,17 +295,16 @@ function reduceMessage(state, message) {
       nextState.memories = [...state.memories, payload];
       return nextState;
     case "final_answer": {
-      const doneStatuses = Object.fromEntries(state.agents.map((agent) => [agent.agent_name, "done"]));
       nextState.finalAnswer = payload.answer;
       nextState.running = false;
-      nextState.agentStatuses = doneStatuses;
+      nextState.agentStatuses = Object.fromEntries(state.agents.map((agent) => [agent.agent_name, "done"]));
       return nextState;
     }
     case "error":
       nextState.errors = [...state.errors, payload];
       nextState.timeline = [
         ...nextState.timeline,
-        makeSystemMessage("System", "Friendly Error", "error", friendlyError(payload)),
+        makeSystemMessage("System", "Notice", "error", friendlyError(payload)),
       ];
       return nextState;
     default:
@@ -243,22 +335,3 @@ function friendlyError(payload) {
   }
   return payload.message || "Something went wrong while running the agent room.";
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "linear-gradient(180deg, #08111f 0%, #0d1426 100%)",
-    color: "#edf3ff",
-    fontFamily: "Inter, system-ui, sans-serif",
-  },
-  shell: {
-    maxWidth: 980,
-    margin: "0 auto",
-    padding: "24px 16px 140px",
-  },
-  mainColumn: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 16,
-  },
-};

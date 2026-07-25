@@ -1,0 +1,150 @@
+{
+  "projectId": "13263085954174830533",
+  "projectUrl": "https://stitch.withgoogle.com/projects/13263085954174830533",
+  "title": "Dynamic Agent Room",
+  "screens": [
+    {
+      "title": "Clarification - Desktop",
+      "slug": "clarification-desktop",
+      "screenId": "112268c227cd46fea49cfbbce4ca4614",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "folder": "docs/stitch/screens/01-clarification-desktop",
+      "html": "screen.html (8899 bytes)",
+      "screenshot": "screenshot.png (44790 bytes)"
+    },
+    {
+      "title": "Final Answer - Desktop",
+      "slug": "final-answer-desktop",
+      "screenId": "307a7a7a359e46b69e644fca39a26e26",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "3136",
+      "folder": "docs/stitch/screens/02-final-answer-desktop",
+      "html": "screen.html (13632 bytes)",
+      "screenshot": "screenshot.png (58941 bytes)"
+    },
+    {
+      "title": "Final Answer - Mobile",
+      "slug": "final-answer-mobile",
+      "screenId": "b6c4e48d7ad6483a8ec386bcbb9feca5",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "2318",
+      "folder": "docs/stitch/screens/03-final-answer-mobile",
+      "html": "screen.html (11857 bytes)",
+      "screenshot": "screenshot.png (59966 bytes)"
+    },
+    {
+      "title": "Agent Room Navigation Flow",
+      "slug": "agent-room-navigation-flow",
+      "screenId": "12bab4d1b6624745830d23a1658a7254",
+      "deviceType": "DESKTOP",
+      "width": "1280",
+      "height": "1024",
+      "folder": "docs/stitch/screens/04-agent-room-navigation-flow",
+      "html": "screen.html (10250 bytes)",
+      "screenshot": null
+    },
+    {
+      "title": "Room Live (Research) - Desktop",
+      "slug": "room-live-research-desktop",
+      "screenId": "a2b0479250de4412b708a4737729022a",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "folder": "docs/stitch/screens/05-room-live-research-desktop",
+      "html": "screen.html (16870 bytes)",
+      "screenshot": "screenshot.png (43759 bytes)"
+    },
+    {
+      "title": "Home / Ask - Mobile",
+      "slug": "home-ask-mobile",
+      "screenId": "c2137a76a4674f3a97527fba9f8948be",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "1768",
+      "folder": "docs/stitch/screens/06-home-ask-mobile",
+      "html": "screen.html (9872 bytes)",
+      "screenshot": "screenshot.png (37840 bytes)"
+    },
+    {
+      "title": "Room Live (Thinking) - Mobile",
+      "slug": "room-live-thinking-mobile",
+      "screenId": "c9e37deeca46417e8c497e035e4fdd08",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "1796",
+      "folder": "docs/stitch/screens/07-room-live-thinking-mobile",
+      "html": "screen.html (14325 bytes)",
+      "screenshot": "screenshot.png (85854 bytes)"
+    },
+    {
+      "title": "Developer Mode - Desktop",
+      "slug": "developer-mode-desktop",
+      "screenId": "9d9f5465877f4535ab37738bb2e4030b",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "folder": "docs/stitch/screens/08-developer-mode-desktop",
+      "html": "screen.html (20781 bytes)",
+      "screenshot": "screenshot.png (87958 bytes)"
+    },
+    {
+      "title": "Home / Ask - Desktop",
+      "slug": "home-ask-desktop",
+      "screenId": "dc6462c960604c70b77eb5e45e320193",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "folder": "docs/stitch/screens/09-home-ask-desktop",
+      "html": "screen.html (10250 bytes)",
+      "screenshot": "screenshot.png (51134 bytes)"
+    },
+    {
+      "title": "Developer Mode - Mobile",
+      "slug": "developer-mode-mobile",
+      "screenId": "bef08b5e271545d0a3796bc480c85dd6",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "2060",
+      "folder": "docs/stitch/screens/10-developer-mode-mobile",
+      "html": "screen.html (15698 bytes)",
+      "screenshot": "screenshot.png (46355 bytes)"
+    },
+    {
+      "title": "Clarification - Mobile",
+      "slug": "clarification-mobile",
+      "screenId": "bf033d706adb45d58a6b74322be5411a",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "1768",
+      "folder": "docs/stitch/screens/11-clarification-mobile",
+      "html": "screen.html (11465 bytes)",
+      "screenshot": "screenshot.png (40099 bytes)"
+    },
+    {
+      "title": "Room Live (Research) - Mobile",
+      "slug": "room-live-research-mobile",
+      "screenId": "8da2d856fab8408ba90bf237272272c9",
+      "deviceType": "MOBILE",
+      "width": "780",
+      "height": "1896",
+      "folder": "docs/stitch/screens/12-room-live-research-mobile",
+      "html": "screen.html (15818 bytes)",
+      "screenshot": "screenshot.png (51216 bytes)"
+    },
+    {
+      "title": "Room Live (Thinking) - Desktop",
+      "slug": "room-live-thinking-desktop",
+      "screenId": "eb8b1536b353449fb508c8d30afedbea",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2532",
+      "folder": "docs/stitch/screens/13-room-live-thinking-desktop",
+      "html": "screen.html (19977 bytes)",
+      "screenshot": "screenshot.png (70114 bytes)"
+    }
+  ]
+}

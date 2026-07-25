@@ -39,6 +39,19 @@ class TaskRecord:
 
 
 @dataclass(slots=True)
+class InteractionModeDecision:
+    mode: str  # direct | clarify | think | research
+    reason: str
+    needs_web: bool
+    suggested_agent_count: int
+    confidence: float
+    clarifying_question: str = ""
+
+
+ALLOWED_INTERACTION_MODES = frozenset({"direct", "clarify", "think", "research"})
+
+
+@dataclass(slots=True)
 class ContextAnalysis:
     domain: str
     phase: str

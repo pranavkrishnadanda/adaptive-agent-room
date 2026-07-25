@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agent Room - Thinking</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Config -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#abcbe0",
+                        "surface-variant": "#30353b",
+                        "primary-fixed": "#cae8ef",
+                        "primary-container": "#0d2a30",
+                        "primary": "#afcbd3",
+                        "on-primary": "#19343a",
+                        "surface-container-high": "#252a30",
+                        "secondary-container": "#2b4a5c",
+                        "surface-tint": "#afcbd3",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#0f1419",
+                        "surface-bright": "#353a3f",
+                        "tertiary-fixed-dim": "#b8cac9",
+                        "surface-container": "#1b2025",
+                        "inverse-on-surface": "#2c3136",
+                        "on-secondary-container": "#9ab9ce",
+                        "on-secondary-fixed": "#001e2c",
+                        "outline-variant": "#42484a",
+                        "on-primary-fixed-variant": "#304b51",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#171c21",
+                        "on-tertiary-container": "#809190",
+                        "secondary-fixed": "#c7e7fd",
+                        "surface-container-lowest": "#0a0f13",
+                        "on-tertiary": "#233333",
+                        "on-tertiary-fixed": "#0e1e1e",
+                        "inverse-primary": "#486369",
+                        "tertiary": "#b8cac9",
+                        "on-surface-variant": "#c1c7c9",
+                        "on-primary-container": "#769299",
+                        "surface": "#0f1419",
+                        "on-surface": "#dee3ea",
+                        "background": "#0f1419",
+                        "on-secondary": "#133445",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#afcbd3",
+                        "secondary-fixed-dim": "#abcbe0",
+                        "on-primary-fixed": "#011f25",
+                        "on-secondary-fixed-variant": "#2b4a5c",
+                        "on-tertiary-fixed-variant": "#3a4a49",
+                        "tertiary-fixed": "#d4e6e5",
+                        "tertiary-container": "#192929",
+                        "inverse-surface": "#dee3ea",
+                        "outline": "#8b9294",
+                        "error": "#ffb4ab",
+                        "on-background": "#dee3ea",
+                        "surface-container-highest": "#30353b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Playfair Display"],
+                        "code-block": ["JetBrains Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Playfair Display"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-block": ["14px", { "lineHeight": "1.7", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: theme('borderRadius.full');
+        }
+
+        /* Ambient Glow Animations */
+        @keyframes subtlePulse {
+            0% { box-shadow: 0 0 10px 0px rgba(175, 203, 211, 0.1); border-color: rgba(175, 203, 211, 0.2); }
+            50% { box-shadow: 0 0 25px 2px rgba(175, 203, 211, 0.25); border-color: rgba(175, 203, 211, 0.5); }
+            100% { box-shadow: 0 0 10px 0px rgba(175, 203, 211, 0.1); border-color: rgba(175, 203, 211, 0.2); }
+        }
+        
+        .speaking-glow {
+            animation: subtlePulse 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+        
+        .voice-bar {
+            animation: wave 1.2s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        
+        .voice-bar:nth-child(2) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.4s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.1s; }
+        
+        /* Smooth Entrance */
+        .fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen font-body-md text-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/10 flat no shadows">
+<div class="flex justify-between items-center px-margin-desktop py-4 w-full">
+<!-- Brand -->
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary dark:text-primary-fixed">Agent Room</span>
+</div>
+<!-- Navigation Links (Workspace Active) -->
+<nav class="hidden md:flex gap-8 items-center">
+<a class="cursor-pointer transition-all active:scale-95 text-primary font-bold border-b-2 border-primary pb-1" href="#">Workspace</a>
+<a class="cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300 text-on-surface-variant font-medium" href="#">Memory</a>
+<a class="cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300 text-on-surface-variant font-medium" href="#">Resources</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4 text-primary">
+<button class="cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Hidden on Mobile, Visible on md+) -->
+<aside class="hidden md:flex fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low/80 backdrop-blur-2xl border-r border-outline-variant/10 flat no shadows flex-col justify-between pt-24 pb-gutter">
+<!-- Tabs Group -->
+<div class="flex flex-col p-gutter space-y-4">
+<!-- Environment (Active) -->
+<a class="ease-in-out duration-300 flex items-center gap-3 p-3 text-primary font-bold bg-secondary-container/30 rounded-lg" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-code-block text-code-block">Environment</span>
+</a>
+<!-- Logs -->
+<a class="ease-in-out duration-300 flex items-center gap-3 p-3 hover:bg-surface-variant/20 transition-all text-on-surface-variant font-code-block" href="#">
+<span class="material-symbols-outlined">list_alt</span>
+<span class="font-code-block text-code-block">Logs</span>
+</a>
+<!-- Performance -->
+<a class="ease-in-out duration-300 flex items-center gap-3 p-3 hover:bg-surface-variant/20 transition-all text-on-surface-variant font-code-block" href="#">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-code-block text-code-block">Performance</span>
+</a>
+<!-- State -->
+<a class="ease-in-out duration-300 flex items-center gap-3 p-3 hover:bg-surface-variant/20 transition-all text-on-surface-variant font-code-block" href="#">
+<span class="material-symbols-outlined">memory</span>
+<span class="font-code-block text-code-block">State</span>
+</a>
+</div>
+<!-- Footer Area -->
+<div class="flex flex-col p-gutter space-y-4 border-t border-outline-variant/10">
+<a class="ease-in-out duration-300 flex items-center gap-3 p-3 hover:bg-surface-variant/20 transition-all text-on-surface-variant font-code-block" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-code-block text-code-block">Documentation</span>
+</a>
+<button class="mt-4 px-4 py-2 border border-outline-variant/30 rounded-lg text-primary hover:bg-primary-container/20 transition-colors font-label-sm text-label-sm w-full text-center">
+                Export Session
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas (The Room) -->
+<main class="md:ml-64 pt-28 px-margin-mobile md:px-margin-desktop pb-32 flex justify-center">
+<!-- Center Column (Conversation Stream) -->
+<div class="w-full max-w-3xl flex flex-col gap-8">
+<!-- Room Header / Status -->
+<div class="flex flex-col items-center gap-6 mb-8 fade-in-up">
+<!-- Status Chip -->
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-container/20 border border-secondary/20 backdrop-blur-md">
+<span class="material-symbols-outlined text-[16px] text-secondary animate-pulse">psychology</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Thinking together</span>
+</div>
+<!-- Agents Staging Area -->
+<div class="flex items-center justify-center gap-12 w-full mt-4">
+<!-- Agent: Silas (Listening) -->
+<div class="flex flex-col items-center gap-3 opacity-60 transition-opacity hover:opacity-80">
+<div class="relative w-16 h-16 rounded-full overflow-hidden border border-outline-variant/30 grayscale-[50%]">
+<img class="w-full h-full object-cover" data-alt="A cinematic, low-key lighting portrait of an AI avatar named Silas, representing a System Architect. He appears serene and contemplative, rendered in a sophisticated glassmorphism style with deep oceanic blues and slate grays. The background is a soft, blurred technical grid, evoking a quiet, high-performance digital atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsbDvz8suiVsHGCFV0o2tjY_B7QhOjL7EL5kA-h0mw_ZlzViaWxnUIhPGTXGHRmNWuXLLzxBml-F8w-NZ3Xbzj3hjMuhAtVC3DczwrCI_bEcJw5gLpagZ-gblovyq6awtfIUzWE9Z6RzYA0blkBFX0rTa7gV0Y1yM1dA5BxsDIK95a8Gpp7tGmi3IRg-qSYXUAJKLiOlo7jN-rln8jS1FYUq5Zq8nnZpxo4rRw61YrfBUqzJPtdU0dxBq4e9Q3h9WghQ0flIKyu69v"/>
+</div>
+<div class="text-center">
+<h3 class="font-body-md text-body-md font-medium text-on-surface">Silas</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70">System Architect</p>
+</div>
+<!-- Listening Indicator -->
+<div class="h-4 flex items-center justify-center gap-1 mt-1 opacity-50">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+</div>
+</div>
+<!-- Connection Line -->
+<div class="flex-1 h-px bg-gradient-to-r from-transparent via-outline-variant/30 to-transparent self-start mt-8"></div>
+<!-- Agent: Maya (Speaking) -->
+<div class="flex flex-col items-center gap-3 relative z-10">
+<div class="relative w-20 h-20 rounded-full overflow-hidden border-2 border-primary/50 speaking-glow z-10">
+<img class="w-full h-full object-cover" data-alt="A luminous, high-key digital portrait of an AI avatar named Maya, a Product Thinker. She is illuminated by a soft, textured teal light, conveying active thought and creativity. The style is minimalist and elegant, utilizing a color palette of vibrant cyan and deep space black. The overall mood is intellectually stimulating and fluid." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj2g6_pZh80y5aDC2DNd1rdM2ka9t8xQ7CCZtZRDYHNkK_Xxlunonhz00lLUIqFm-7Gy4NxDqJuOYciCTLvxZXyGtubMoQ3kSHer0IFPGbsfmsihLBUYMxFumGTmI-WdI1HMCYqXiC0X1RuBW0OhJS40kXWlTRK6fJINNNvRt5ypoVPVRD7x7Yoc15y73OSsz-XJy6FlPdlmm1_aN7yrl46m2fRCzI1kOlVWRwcvI5Hdi8AANccENYVIRgHW36iKH3t2GuGyY-BKad"/>
+<!-- Inner gradient overlay for depth -->
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-primary-container/40"></div>
+</div>
+<div class="text-center">
+<h3 class="font-body-md text-body-md font-medium text-primary">Maya</h3>
+<p class="font-label-sm text-label-sm text-primary/70">Product Thinker</p>
+</div>
+<!-- Speaking Indicator (Voice Bars) -->
+<div class="h-4 flex items-center justify-center gap-1 mt-1">
+<div class="w-1 bg-primary rounded-full h-3 voice-bar"></div>
+<div class="w-1 bg-primary rounded-full h-5 voice-bar"></div>
+<div class="w-1 bg-primary rounded-full h-2 voice-bar"></div>
+<div class="w-1 bg-primary rounded-full h-4 voice-bar"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Conversation Stream -->
+<div class="flex flex-col gap-6 relative before:absolute before:inset-y-0 before:left-[2.25rem] before:w-px before:bg-gradient-to-b before:from-transparent before:via-outline-variant/20 before:to-transparent before:-z-10">
+<!-- Message 1 (Silas) -->
+<div class="flex gap-6 items-start fade-in-up delay-1">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-outline-variant/30 mt-1">
+<img class="w-full h-full object-cover" data-alt="A cinematic, low-key lighting portrait of an AI avatar named Silas, representing a System Architect. He appears serene and contemplative, rendered in a sophisticated glassmorphism style with deep oceanic blues and slate grays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDVIiHv14B69uDsRVXiMASIaqws8F5L1Nd2uUk04SfUqQQ42vsSBuVOBVZLNFAY7uvvTkmJl3Ej0CEWrUjsFgMTpVqwa8D4dn1S-dHeJ_HcNXEGxsbRTvTKBrZN01ZP3OyHsu8QSjFAdP-ykIGwGAKp6avX4HYsAgv7eAYa_IUgYTunfUXEoXHUsAUfcS01otAhswGkFLoIUAUhCaDWvfaq6p2yjh4pQma2Bxw_U8rbptofPeoye0py3nbO8lDmsElIlFDGQ8sBQiA"/>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline gap-3 mb-2">
+<span class="font-body-md text-body-md font-medium text-on-surface">Silas</span>
+<span class="font-code-block text-code-block text-on-surface-variant opacity-50 text-[12px]">System Context Analyzed</span>
+</div>
+<div class="bg-surface-container/40 backdrop-blur-xl border border-outline-variant/10 rounded-2xl rounded-tl-sm p-6 text-on-surface-variant font-body-lg text-body-lg leading-relaxed shadow-sm">
+<p>I've reviewed the current state tree. The proposed restructuring of the data pipeline will increase latency by approximately 12ms during peak loads, but it resolves the synchronization conflicts we were seeing in the staging environment. Is the trade-off acceptable for the user experience?</p>
+</div>
+</div>
+</div>
+<!-- Message 2 (Maya - Active) -->
+<div class="flex gap-6 items-start fade-in-up delay-2">
+<div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-primary/50 speaking-glow mt-1 relative">
+<img class="w-full h-full object-cover" data-alt="A luminous, high-key digital portrait of an AI avatar named Maya, a Product Thinker. She is illuminated by a soft, textured teal light, conveying active thought and creativity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL1I25J89brdy7I1ysMwmWXrkD4aBTOUW9LjPY5vQmTFNyJUJ-jBrsXmOMz53gkmmsZekI7l_EbZG_mh7-kF6TjeGPcIgbSM-03fz0Po7Q9KkKZXFmO4pVIdGTdtsNbSlrr4sa9Q05E4aLawLnonhKQNT7lSGcf7TAIpJcPyTdopcVMfHJJt3A_AD_Mc9yihp718rfsbT1aqQ9muh4jMMr1iOPYJriPhV7NQh0F6en3mfmxrrtTXg82cD5aHrTl-weE3Te1_TR8gK5"/>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline gap-3 mb-2">
+<span class="font-body-md text-body-md font-medium text-primary">Maya</span>
+<span class="font-code-block text-code-block text-primary/50 text-[12px]">Synthesizing...</span>
+</div>
+<!-- Active Message Container -->
+<div class="relative bg-gradient-to-br from-primary-container/30 to-surface-container/60 backdrop-blur-2xl border border-primary/20 rounded-2xl rounded-tl-sm p-6 shadow-lg">
+<!-- Ambient internal glow -->
+<div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-primary/5 to-transparent rounded-2xl pointer-events-none"></div>
+<div class="relative z-10 space-y-4">
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+                                    That's an interesting constraint, Silas. A 12ms increase is virtually imperceptible to the end user for background synchronization tasks, but it provides absolute state certainty. 
+                                </p>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+                                    However, we need to consider how this impacts the "optimistic UI" updates. If the UI responds immediately while the pipeline takes an extra 12ms to resolve, we might need to adjust our rollback mechanism if a failure occurs.
+                                </p>
+<!-- Generative "Thinking" block -->
+<div class="mt-6 p-4 rounded-xl bg-surface-container-low/50 border border-outline-variant/10 font-code-block text-code-block text-tertiary flex flex-col gap-2">
+<div class="flex items-center gap-2 opacity-70">
+<span class="material-symbols-outlined text-[14px]">psychology_alt</span>
+<span class="text-[12px] uppercase tracking-widest">Evaluating UI Scenarios</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-1 h-4 bg-tertiary animate-pulse rounded-full"></div>
+<span>Modeling edge cases for optimistic rollbacks...</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom padding to prevent scroll lock at edge -->
+<div class="h-24"></div>
+</div>
+</main>
+</body></html>

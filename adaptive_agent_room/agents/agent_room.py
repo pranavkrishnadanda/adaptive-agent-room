@@ -64,6 +64,7 @@ class AgentRoom:
         agent: AgentSpec,
         recent_events: list[dict[str, Any]],
         evidence_items: list[dict[str, Any]],
+        prior_memories: list[dict[str, Any]] | None = None,
     ) -> AgentEvent:
         return self._generate_agent_event(
             task_id=task_id,
@@ -73,6 +74,7 @@ class AgentRoom:
             agent=agent,
             recent_events=recent_events,
             evidence_items=evidence_items,
+            prior_memories=prior_memories or [],
         )
 
     def _generate_agent_event(
@@ -84,9 +86,11 @@ class AgentRoom:
         agent: AgentSpec,
         recent_events: list[dict[str, Any]],
         evidence_items: list[dict[str, Any]],
+        prior_memories: list[dict[str, Any]] | None = None,
     ) -> AgentEvent:
         event_text = self._format_events(recent_events)
         evidence_text = self._format_evidence(evidence_items)
+        memory_text = self._format_memories(prior_memories or [])
         system_prompt = (
             "You are one temporary agent in a local multi-agent room. "
             "Respond with valid JSON only and keep output concise."
@@ -115,6 +119,9 @@ Discussion round: {round_number} of {self.max_rounds}
 Evidence items:
 {evidence_text}
 
+Prior lessons from memory:
+{memory_text}
+
 Recent events:
 {event_text}
 
@@ -130,6 +137,7 @@ Rules:
 - Separate evidence-backed facts, assumptions, and unknowns when relevant.
 - Do not invent facts when evidence is missing.
 - Reference source URLs when practical.
+- Apply prior lessons when their triggers match.
 - If you disagree, be specific.
 - If you need more information, ask a precise question.
 - Prefer practical progress over abstract commentary.
@@ -169,4 +177,14 @@ Rules:
         return "\n".join(
             f"- claim: {item['claim']} | source: {item['source_url']} | relevance: {item['relevance_score']}"
             for item in evidence_items[:6]
+        )
+
+    @staticmethod
+    def _format_memories(memories: list[dict[str, Any]]) -> str:
+        if not memories:
+            return "No prior lessons available."
+        return "\n".join(
+            f"- {item.get('memory_type', 'heuristic')}: {item.get('lesson', '')} "
+            f"(trigger: {item.get('trigger', '')})"
+            for item in memories[:5]
         )
