@@ -18,14 +18,23 @@ class AppConfig:
     llm_api_key: str
     llm_model: str
     llm_timeout_seconds: int
-    searxng_base_url: str
     max_agents: int
     max_rounds: int
+    reactive_max_speakers: int
     max_events_context: int
     max_memory_writes: int
     max_queries: int
     max_results_per_query: int
     max_pages_to_fetch: int
+    valkey_url: str
+
+
+@dataclass(slots=True)
+class RoomPlan:
+    agent_count: int
+    proposal_rounds: int
+    reactive_rounds: int
+    reactive_speakers: int
 
 
 @dataclass(slots=True)

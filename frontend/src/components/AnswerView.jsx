@@ -1,4 +1,19 @@
-export default function AnswerView({ answer, memories, userInput, onFollowUp, onNewQuestion }) {
+import { useState } from "react";
+import DiscussionThread from "./DiscussionThread.jsx";
+
+export default function AnswerView({
+  answer,
+  userInput,
+  timeline = [],
+  agentStatuses = {},
+  discussionOpen = false,
+  onToggleDiscussion,
+}) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = typeof onToggleDiscussion === "function" ? discussionOpen : localOpen;
+  const toggle = typeof onToggleDiscussion === "function" ? onToggleDiscussion : () => setLocalOpen((v) => !v);
+  const eventCount = timeline.length;
+
   return (
     <div className="answer-view">
       <div className="answer-header fade-in-up">
@@ -14,32 +29,21 @@ export default function AnswerView({ answer, memories, userInput, onFollowUp, on
         <div className="answer-content">{answer}</div>
       </article>
 
-      {memories.length > 0 && (
-        <section className="memory-card glass ghost-border fade-in-up delay-2">
-          <div className="memory-icon">
-            <span className="material-symbols-outlined">psychology</span>
-          </div>
-          <div className="memory-body">
-            <h4>Lessons remembered</h4>
-            <ul>
-              {memories.map((memory) => (
-                <li key={`${memory.lesson}-${memory.trigger}`}>{memory.lesson}</li>
-              ))}
-            </ul>
-          </div>
+      {eventCount > 0 && (
+        <section className="discussion-panel fade-in-up delay-2">
+          <button type="button" className="sources-toggle" onClick={toggle}>
+            <span className="material-symbols-outlined">forum</span>
+            <span>Agent discussion</span>
+            <span className="sources-count">{eventCount}</span>
+            <span className="material-symbols-outlined">{open ? "expand_less" : "expand_more"}</span>
+          </button>
+          {open && (
+            <div className="discussion-body">
+              <DiscussionThread timeline={timeline} agentStatuses={agentStatuses} compact />
+            </div>
+          )}
         </section>
       )}
-
-      <div className="answer-actions fade-in-up delay-3">
-        <button type="button" className="btn-primary" onClick={onFollowUp}>
-          <span className="material-symbols-outlined">chat</span>
-          Ask a follow-up
-        </button>
-        <button type="button" className="btn-secondary" onClick={onNewQuestion}>
-          <span className="material-symbols-outlined">add</span>
-          New question
-        </button>
-      </div>
     </div>
   );
 }

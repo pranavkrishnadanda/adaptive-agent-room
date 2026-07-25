@@ -9,7 +9,7 @@ export default function TopBar({ brand = "Agent Room", onNewQuestion, developerM
       </nav>
       <div className="topbar-actions">
         {onNewQuestion && (
-          <button type="button" className="icon-btn" onClick={onNewQuestion} title="New question" aria-label="New question">
+          <button type="button" className="icon-btn" onClick={onNewQuestion} title="New chat" aria-label="New chat">
             <span className="material-symbols-outlined">add</span>
           </button>
         )}

@@ -11,11 +11,12 @@ class InteractionModeDetector:
         self.llm = llm
         self.max_agents = max_agents
 
-    def classify(self, user_input: str) -> InteractionModeDecision:
+    def classify(self, user_input: str, prior_messages: list[dict] | None = None) -> InteractionModeDecision:
         system_prompt = (
             "You are the interaction-mode gate for a thinking-first multi-agent runtime. "
             "Research is optional, not default. Respond with valid JSON only."
         )
+        conversation = self._format_prior(prior_messages or [])
         prompt = f"""
 Classify the user's message into exactly one interaction mode.
 
@@ -27,9 +28,11 @@ Modes:
 
 Rules:
 - Prefer think over research when the user wants reasoning, architecture, or planning.
-- Prefer research only when external evidence or freshness materially changes the answer.
+- Prefer research when the user asks for lists of products/devices, current catalogs, release history, news, specs, prices, or anything freshness-dependent.
+- Examples that MUST be research: "list all Apple devices", "current iPhone models", "what did X announce", "compare prices today".
 - Prefer direct for greetings and one-line social messages.
 - Prefer clarify only when you cannot choose a responsible interpretation.
+- For follow-ups in an existing conversation, prefer think unless new fresh facts are required.
 - suggested_agent_count: 0 for direct/clarify; 1 for simple think tasks; 2-3 for medium; up to {self.max_agents} for complex multi-perspective work.
 - needs_web must be true only for research.
 
@@ -42,6 +45,9 @@ Return JSON with this exact shape:
   "confidence": 0.0,
   "clarifying_question": "only for clarify mode, otherwise empty string"
 }}
+
+Conversation so far:
+{conversation}
 
 User message:
 {user_input}
@@ -85,3 +91,15 @@ User message:
             confidence=round(confidence, 2),
             clarifying_question=clarifying_question if mode == "clarify" else "",
         )
+
+    @staticmethod
+    def _format_prior(messages: list[dict]) -> str:
+        if not messages:
+            return "No prior turns."
+        lines = []
+        for message in messages[-12:]:
+            role = str(message.get("role", "user")).strip() or "user"
+            content = str(message.get("content", "")).strip()
+            if content:
+                lines.append(f"- {role}: {content[:400]}")
+        return "\n".join(lines) if lines else "No prior turns."

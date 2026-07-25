@@ -1,0 +1,23 @@
+# Local SearXNG config for Dynamic Agent Room.
+# JSON format must be enabled for the backend research pipeline.
+use_default_settings: true
+
+general:
+  instance_name: "dynamic-agent-room"
+
+server:
+  bind_address: "0.0.0.0"
+  secret_key: "dynamic-agent-room-local-dev-key"
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+  formats:
+    - html
+    - json
+
+ui:
+  static_use_hash: true

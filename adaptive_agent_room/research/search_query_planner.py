@@ -9,9 +9,9 @@ class SearchQueryPlanner:
         self.max_queries = max_queries
 
     def plan_queries(self, user_input: str, likely_meaning: str, domain: str, search_hint: str) -> list[str]:
-        system_prompt = "You write focused web search queries for SearXNG. Respond with valid JSON only."
+        system_prompt = "You write focused web search queries. Respond with valid JSON only."
         prompt = f"""
-Generate 3 to {self.max_queries} focused search queries.
+Generate 2 to {min(self.max_queries, 3)} focused search queries.
 
 Return JSON only with this exact shape:
 {{
@@ -22,9 +22,10 @@ Return JSON only with this exact shape:
 }}
 
 Rules:
+- Prefer 2 strong queries over many weak ones.
 - Avoid ambiguous phrasing.
 - Prefer concrete subject names.
-- Cover current facts, historical context, and practical specifics when useful.
+- Cover the core fact need first; add one complementary angle if useful.
 - Queries must be good for web search, not chat prompts.
 
 Original user input: {user_input}

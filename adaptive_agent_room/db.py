@@ -45,21 +45,101 @@ class Database:
                 cur.execute(schema_sql)
             conn.commit()
 
-    def create_task(self, user_input: str, domain: str, phase: str, complexity: str) -> TaskRecord:
+    def create_task(
+        self,
+        user_input: str,
+        domain: str,
+        phase: str,
+        complexity: str,
+        session_id: int | None = None,
+    ) -> TaskRecord:
         query = """
-        INSERT INTO tasks (user_input, domain, phase, complexity)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO tasks (user_input, domain, phase, complexity, session_id)
+        VALUES (%s, %s, %s, %s, %s)
         RETURNING id, user_input, domain, phase, complexity, created_at
         """
         with self.connect() as conn:
             with conn.cursor() as cur:
-                cur.execute(query, (user_input, domain, phase, complexity))
+                cur.execute(query, (user_input, domain, phase, complexity, session_id))
                 row = cur.fetchone()
             conn.commit()
         return TaskRecord(**row)
 
-    def create_task_stub(self, user_input: str) -> TaskRecord:
-        return self.create_task(user_input=user_input, domain="pending", phase="pending", complexity="pending")
+    def create_task_stub(self, user_input: str, session_id: int | None = None) -> TaskRecord:
+        return self.create_task(
+            user_input=user_input,
+            domain="pending",
+            phase="pending",
+            complexity="pending",
+            session_id=session_id,
+        )
+
+    def create_session(self, title: str = "") -> dict:
+        query = """
+        INSERT INTO sessions (title)
+        VALUES (%s)
+        RETURNING id, title, created_at, updated_at
+        """
+        with self.connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, (title or "",))
+                row = cur.fetchone()
+            conn.commit()
+        return dict(row)
+
+    def touch_session(self, session_id: int, title: str | None = None) -> None:
+        if title:
+            query = "UPDATE sessions SET updated_at = NOW(), title = %s WHERE id = %s"
+            params = (title[:120], session_id)
+        else:
+            query = "UPDATE sessions SET updated_at = NOW() WHERE id = %s"
+            params = (session_id,)
+        with self.connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, params)
+            conn.commit()
+
+    def session_exists(self, session_id: int) -> bool:
+        with self.connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1 FROM sessions WHERE id = %s", (session_id,))
+                return cur.fetchone() is not None
+
+    def append_session_message(
+        self,
+        session_id: int,
+        role: str,
+        content: str,
+        task_id: int | None = None,
+    ) -> dict:
+        query = """
+        INSERT INTO session_messages (session_id, role, content, task_id)
+        VALUES (%s, %s, %s, %s)
+        RETURNING id, session_id, role, content, task_id, created_at
+        """
+        with self.connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, (session_id, role, content, task_id))
+                row = cur.fetchone()
+            conn.commit()
+        self.touch_session(session_id)
+        return dict(row)
+
+    def get_session_messages(self, session_id: int, limit: int = 40) -> list[dict]:
+        query = """
+        SELECT id, session_id, role, content, task_id, created_at
+        FROM session_messages
+        WHERE session_id = %s
+        ORDER BY created_at ASC, id ASC
+        """
+        with self.connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, (session_id,))
+                rows = cur.fetchall()
+        messages = [dict(row) for row in rows]
+        if limit and len(messages) > limit:
+            return messages[-limit:]
+        return messages
 
     def update_task_context(self, task_id: int, domain: str, phase: str, complexity: str) -> None:
         query = """

@@ -1,4 +1,5 @@
 import AgentAvatar from "./AgentAvatar.jsx";
+import DiscussionThread from "./DiscussionThread.jsx";
 import { modeStatus } from "../lib/ui";
 
 export default function RoomLive({
@@ -98,37 +99,13 @@ export default function RoomLive({
         </section>
       )}
 
-      <div className="timeline">
-        {timeline.length === 0 && (
-          <div className="timeline-empty fade-in-up">
-            {running ? "Assembling the room…" : "The conversation will appear here."}
-          </div>
-        )}
-        {timeline.map((item, index) => (
-          <article
-            key={item.id}
-            className={`timeline-item fade-in-up ${item.speakerType === "agent" ? "is-agent" : "is-system"} ${
-              agentStatuses[item.name] === "speaking" ? "is-active" : ""
-            }`}
-            style={{ animationDelay: `${Math.min(index, 8) * 0.04}s` }}
-          >
-            <AgentAvatar name={item.name} size={40} speaking={agentStatuses[item.name] === "speaking"} />
-            <div className="timeline-body">
-              <div className="timeline-meta">
-                <strong>{item.name}</strong>
-                <span>
-                  {item.role}
-                  {item.badge ? ` · ${item.badge}` : ""}
-                  {item.roundNumber ? ` · round ${item.roundNumber}` : ""}
-                </span>
-              </div>
-              <div className="timeline-bubble">
-                <p>{item.content}</p>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+      {timeline.length === 0 ? (
+        <div className="timeline-empty fade-in-up">
+          {running ? "Assembling the room…" : "The conversation will appear here."}
+        </div>
+      ) : (
+        <DiscussionThread timeline={timeline} agentStatuses={agentStatuses} />
+      )}
     </div>
   );
 }

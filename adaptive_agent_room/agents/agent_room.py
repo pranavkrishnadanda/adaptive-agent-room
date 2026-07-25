@@ -136,6 +136,7 @@ Rules:
 - Avoid repeating the latest points.
 - Separate evidence-backed facts, assumptions, and unknowns when relevant.
 - Do not invent facts when evidence is missing.
+- Prefer evidence claims over memory or speculation for product lists, dates, and current models.
 - Reference source URLs when practical.
 - Apply prior lessons when their triggers match.
 - If you disagree, be specific.

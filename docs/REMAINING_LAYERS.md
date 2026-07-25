@@ -1,14 +1,36 @@
 # Remaining Layers
 
-This file tracks architecture layers that are part of the product vision but **not built yet**.
-The control layer (interaction / epistemic mode detection) is the current foundation.
-Do not implement items here until the control layer is stable and explicitly prioritized.
+This file tracks architecture layers that are part of the product vision but **not built yet**
+(or only partially built). The control layer and v2 hybrid latency model are the current foundation.
 
 ## Status legend
 
 - `deferred` — intentionally out of scope for the current pass
 - `next` — candidate for the next implementation pass
 - `blocked` — depends on another deferred item
+- `built` — shipped in a recent pass (kept here for orientation)
+
+---
+
+## 0. Hybrid latency room (v2)
+
+| Field | Value |
+|---|---|
+| Status | `built` |
+| Depends on | Control layer |
+
+**What shipped**
+
+- Adaptive `RoomPlan` from mode + complexity
+- Round 1 parallel proposals (`asyncio.as_completed` streaming)
+- Lean sequential reactive rounds (0–2) with capped speakers
+- `stage_timing` WebSocket events + Developer Mode timing panel
+
+**Still open after this**
+
+- Smarter reactive speaker selection (not just first N on the roster)
+- Token streaming from OmniRoute
+- Further merging of setup LLM calls (mode/context/factory)
 
 ---
 
@@ -65,13 +87,13 @@ Do not implement items here until the control layer is stable and explicitly pri
 
 | Field | Value |
 |---|---|
-| Status | `deferred` |
-| Depends on | Enforce interrupt rules |
-| Why deferred | Round-robin is simpler while validating thinking-first routing |
+| Status | `next` |
+| Depends on | Hybrid room (built) |
+| Why deferred | v2 uses hybrid defaults; true interrupt ranking is next |
 
 **Acceptance criteria**
 
-- Speaking order is chosen from relevance / interrupt need, not fixed rotation.
+- Speaking order is chosen from relevance / interrupt need, not fixed roster prefix.
 - Quiet agents can stay silent for a round without looking “stuck.”
 - Room still finishes within bounded LLM call limits.
 
@@ -99,7 +121,7 @@ Do not implement items here until the control layer is stable and explicitly pri
 |---|---|
 | Status | `deferred` |
 | Depends on | Frontend redesign + control layer `clarify` mode |
-| Why deferred | v1 returns one clarifying question and stops |
+| Why deferred | v1 returns one clarifying question and stops (UI can continue as a new task) |
 
 **Acceptance criteria**
 
@@ -130,5 +152,8 @@ Do not implement items here until the control layer is stable and explicitly pri
 - Interaction / epistemic mode detection (`direct` | `clarify` | `think` | `research`)
 - Research only on `research` mode
 - Variable agent count (1–N)
+- Adaptive hybrid discussion (parallel proposals + lean reactive rounds)
+- Stage timing telemetry
 - Recent memory read-back into factory / room / synthesizer
 - Dynamic role generation (not hardcoded Builder/Critic/Reviewer)
+- Stitch-based Ethereal Logic UI
