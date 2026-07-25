@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from models import AmbiguityAssessment, safe_list
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import AmbiguityAssessment, safe_list
 
 
 class AmbiguityDetector:
-    def __init__(self, ollama: OllamaClient) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient) -> None:
+        self.llm = llm
 
     def analyze(self, user_input: str) -> AmbiguityAssessment:
         system_prompt = "You detect ambiguity in user questions for web research. Respond with valid JSON only."
@@ -32,7 +32,7 @@ User input:
 {user_input}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
         confidence = result.get("confidence", 0.5)
         try:
             confidence_value = max(0.0, min(1.0, float(confidence)))

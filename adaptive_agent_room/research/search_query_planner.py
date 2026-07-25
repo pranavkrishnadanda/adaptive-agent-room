@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
 
 
 class SearchQueryPlanner:
-    def __init__(self, ollama: OllamaClient, max_queries: int) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient, max_queries: int) -> None:
+        self.llm = llm
         self.max_queries = max_queries
 
     def plan_queries(self, user_input: str, likely_meaning: str, domain: str, search_hint: str) -> list[str]:
@@ -33,7 +33,7 @@ Domain: {domain}
 Search hint: {search_hint or 'none'}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
         queries = []
         for item in result.get("queries", [])[: self.max_queries]:
             query = str(item).strip()

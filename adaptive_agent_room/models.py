@@ -13,9 +13,12 @@ class AppConfig:
     postgres_password: str
     postgres_host: str
     postgres_port: int
+    llm_provider: str
+    llm_base_url: str
+    llm_api_key: str
+    llm_model: str
+    llm_timeout_seconds: int
     searxng_base_url: str
-    ollama_base_url: str
-    ollama_model: str
     max_agents: int
     max_rounds: int
     max_events_context: int

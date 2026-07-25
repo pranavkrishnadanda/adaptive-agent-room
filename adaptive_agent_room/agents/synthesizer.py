@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
 
 
 class Synthesizer:
-    def __init__(self, ollama: OllamaClient) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient) -> None:
+        self.llm = llm
 
     def synthesize(
         self,
@@ -50,7 +50,7 @@ Output requirements:
 - Keep it readable and actionable.
 """.strip()
 
-        return self.ollama.generate(prompt=prompt, system=system_prompt, temperature=0.3)
+        return self.llm.generate(prompt=prompt, system=system_prompt, temperature=0.3)
 
     @staticmethod
     def _format_events(events: list[dict]) -> str:

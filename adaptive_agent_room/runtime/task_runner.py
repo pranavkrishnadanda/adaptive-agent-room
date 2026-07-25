@@ -4,19 +4,19 @@ import asyncio
 from datetime import datetime, timezone
 from typing import Awaitable, Callable
 
-from ambiguity_detector import AmbiguityDetector
-from agent_factory import AgentFactory
-from agent_room import AgentRoom
-from context_analyzer import ContextAnalyzer
-from db import Database
-from evidence_extractor import EvidenceExtractor
-from memory_observer import MemoryObserver
-from models import AppConfig, SearchDebugEvent
-from ollama_client import OllamaClient
-from page_fetcher import PageFetcher
-from search_query_planner import SearchQueryPlanner
-from synthesizer import Synthesizer
-from web_search import WebSearch
+from adaptive_agent_room.agents.agent_factory import AgentFactory
+from adaptive_agent_room.agents.agent_room import AgentRoom
+from adaptive_agent_room.agents.context_analyzer import ContextAnalyzer
+from adaptive_agent_room.agents.memory_observer import MemoryObserver
+from adaptive_agent_room.agents.synthesizer import Synthesizer
+from adaptive_agent_room.db import Database
+from adaptive_agent_room.llm.client import build_llm_client
+from adaptive_agent_room.models import AppConfig, SearchDebugEvent
+from adaptive_agent_room.research.ambiguity_detector import AmbiguityDetector
+from adaptive_agent_room.research.evidence_extractor import EvidenceExtractor
+from adaptive_agent_room.research.page_fetcher import PageFetcher
+from adaptive_agent_room.research.search_query_planner import SearchQueryPlanner
+from adaptive_agent_room.research.web_search import WebSearch
 
 
 Emitter = Callable[[dict], Awaitable[None]]
@@ -28,17 +28,23 @@ class TaskRunner:
         self.db = Database(config)
         self.db.init_schema()
 
-        ollama = OllamaClient(config.ollama_base_url, config.ollama_model)
-        self.ambiguity_detector = AmbiguityDetector(ollama)
-        self.query_planner = SearchQueryPlanner(ollama, config.max_queries)
+        llm = build_llm_client(
+            provider=config.llm_provider,
+            base_url=config.llm_base_url,
+            model=config.llm_model,
+            api_key=config.llm_api_key,
+            timeout=config.llm_timeout_seconds,
+        )
+        self.ambiguity_detector = AmbiguityDetector(llm)
+        self.query_planner = SearchQueryPlanner(llm, config.max_queries)
         self.web_search = WebSearch(config.searxng_base_url, config.max_results_per_query)
         self.page_fetcher = PageFetcher(config.max_pages_to_fetch)
-        self.evidence_extractor = EvidenceExtractor(ollama)
-        self.context_analyzer = ContextAnalyzer(ollama)
-        self.agent_factory = AgentFactory(ollama, config.max_agents)
-        self.agent_room = AgentRoom(self.db, ollama, config.max_rounds, config.max_events_context)
-        self.memory_observer = MemoryObserver(ollama, config.max_memory_writes)
-        self.synthesizer = Synthesizer(ollama)
+        self.evidence_extractor = EvidenceExtractor(llm)
+        self.context_analyzer = ContextAnalyzer(llm)
+        self.agent_factory = AgentFactory(llm, config.max_agents)
+        self.agent_room = AgentRoom(self.db, llm, config.max_rounds, config.max_events_context)
+        self.memory_observer = MemoryObserver(llm, config.max_memory_writes)
+        self.synthesizer = Synthesizer(llm)
 
     async def create_task(self, user_input: str) -> int:
         task = await asyncio.to_thread(self.db.create_task_stub, user_input)

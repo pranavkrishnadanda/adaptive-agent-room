@@ -5,7 +5,16 @@ from pathlib import Path
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
-from models import AgentEvent, AgentSpec, AppConfig, EvidenceItem, FetchedPage, MemoryEntry, SearchResultItem, TaskRecord
+from adaptive_agent_room.models import (
+    AgentEvent,
+    AgentSpec,
+    AppConfig,
+    EvidenceItem,
+    FetchedPage,
+    MemoryEntry,
+    SearchResultItem,
+    TaskRecord,
+)
 
 
 class Database:

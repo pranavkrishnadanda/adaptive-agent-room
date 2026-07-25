@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from models import AmbiguityAssessment, ContextAnalysis, EvidenceItem, safe_list
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import AmbiguityAssessment, ContextAnalysis, EvidenceItem, safe_list
 
 
 class ContextAnalyzer:
-    def __init__(self, ollama: OllamaClient) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient) -> None:
+        self.llm = llm
 
     def analyze(
         self,
@@ -44,7 +44,7 @@ Evidence:
 {evidence_text}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt)
         return ContextAnalysis(
             domain=str(result.get("domain", "general")).strip() or "general",
             phase=str(result.get("phase", "planning")).strip() or "planning",
