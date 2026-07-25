@@ -5,7 +5,7 @@ import re
 
 import requests
 
-from models import FetchedPage, SearchDebugEvent, SearchResultItem
+from adaptive_agent_room.models import FetchedPage, SearchDebugEvent, SearchResultItem
 
 
 class PageFetcher:

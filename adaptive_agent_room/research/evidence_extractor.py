@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from models import EvidenceItem, FetchedPage, SearchDebugEvent
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import EvidenceItem, FetchedPage, SearchDebugEvent
 
 
 class EvidenceExtractor:
-    def __init__(self, ollama: OllamaClient) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient) -> None:
+        self.llm = llm
 
     def extract(self, task_id: int, user_input: str, pages: list[FetchedPage]) -> list[EvidenceItem]:
         evidence_items, _ = self.extract_with_debug(task_id, user_input, pages)
@@ -88,7 +88,7 @@ Page content:
 {page.content[:6000]}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
         items: list[EvidenceItem] = []
         for item in result.get("evidence_items", [])[:3]:
             try:

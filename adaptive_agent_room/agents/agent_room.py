@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from db import Database
-from models import AgentEvent, AgentSpec, ContextAnalysis
-from ollama_client import OllamaClient
+from adaptive_agent_room.db import Database
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import AgentEvent, AgentSpec, ContextAnalysis
 
 
 ALLOWED_EVENT_TYPES = {
@@ -22,12 +22,12 @@ class AgentRoom:
     def __init__(
         self,
         db: Database,
-        ollama: OllamaClient,
+        llm: LLMClient,
         max_rounds: int,
         max_events_context: int,
     ) -> None:
         self.db = db
-        self.ollama = ollama
+        self.llm = llm
         self.max_rounds = max_rounds
         self.max_events_context = max_events_context
 
@@ -135,7 +135,7 @@ Rules:
 - Prefer practical progress over abstract commentary.
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt, temperature=0.3)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt, temperature=0.3)
         event_type = str(result.get("event_type", "proposal")).strip().lower()
         if event_type not in ALLOWED_EVENT_TYPES:
             event_type = "proposal"

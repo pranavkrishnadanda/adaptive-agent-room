@@ -1,7 +1,7 @@
 [project]
 name = "dynamic-agent-room"
 version = "0.1.0"
-description = "Local CLI MVP for a dynamic multi-agent LLM runtime using Ollama and PostgreSQL"
+description = "Dynamic multi-agent runtime with FastAPI, PostgreSQL, SearXNG, and OmniRoute"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

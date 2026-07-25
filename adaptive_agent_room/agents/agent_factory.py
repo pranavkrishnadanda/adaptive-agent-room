@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from models import AgentSpec
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import AgentSpec
 
 
 class AgentFactory:
-    def __init__(self, ollama: OllamaClient, max_agents: int) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient, max_agents: int) -> None:
+        self.llm = llm
         self.max_agents = max_agents
 
     def create_agents(
@@ -55,7 +55,7 @@ Evidence summary:
 {evidence_text}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt)
         raw_agents = result.get("agents", [])
 
         agents: list[AgentSpec] = []

@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 
 import requests
 
-from models import SearchDebugEvent, SearchResultItem
+from adaptive_agent_room.models import SearchDebugEvent, SearchResultItem
 
 
 class WebSearch:

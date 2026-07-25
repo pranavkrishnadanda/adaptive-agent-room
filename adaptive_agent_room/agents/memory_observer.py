@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from models import MemoryEntry
-from ollama_client import OllamaClient
+from adaptive_agent_room.llm.client import LLMClient
+from adaptive_agent_room.models import MemoryEntry
 
 
 class MemoryObserver:
-    def __init__(self, ollama: OllamaClient, max_memory_writes: int) -> None:
-        self.ollama = ollama
+    def __init__(self, llm: LLMClient, max_memory_writes: int) -> None:
+        self.llm = llm
         self.max_memory_writes = max_memory_writes
 
     def extract_memories(
@@ -53,7 +53,7 @@ Discussion:
 {discussion}
 """.strip()
 
-        result = self.ollama.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
+        result = self.llm.generate_json(prompt=prompt, system=system_prompt, temperature=0.1)
         memories: list[MemoryEntry] = []
         for item in result.get("memories", [])[: self.max_memory_writes]:
             confidence = item.get("confidence", 0.5)
