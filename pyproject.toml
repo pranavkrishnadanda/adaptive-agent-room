@@ -1,0 +1,18 @@
+[project]
+name = "dynamic-agent-room"
+version = "0.1.0"
+description = "Local CLI MVP for a dynamic multi-agent LLM runtime using Ollama and PostgreSQL"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.5",
+    "uvicorn==0.32.0",
+    "websockets==13.1",
+    "pydantic==2.9.2",
+    "psycopg2-binary==2.9.9",
+    "requests==2.32.3",
+    "python-dotenv==1.0.1",
+]
+
+[tool.uv]
+package = false
