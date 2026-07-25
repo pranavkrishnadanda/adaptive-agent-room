@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agent Room - Final Answer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Hanken+Grotesk:wght@400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                            "secondary": "#abcbe0",
+                            "surface-variant": "#30353b",
+                            "primary-fixed": "#cae8ef",
+                            "primary-container": "#0d2a30",
+                            "primary": "#afcbd3",
+                            "on-primary": "#19343a",
+                            "surface-container-high": "#252a30",
+                            "secondary-container": "#2b4a5c",
+                            "surface-tint": "#afcbd3",
+                            "on-error-container": "#ffdad6",
+                            "surface-dim": "#0f1419",
+                            "surface-bright": "#353a3f",
+                            "tertiary-fixed-dim": "#b8cac9",
+                            "surface-container": "#1b2025",
+                            "inverse-on-surface": "#2c3136",
+                            "on-secondary-container": "#9ab9ce",
+                            "on-secondary-fixed": "#001e2c",
+                            "outline-variant": "#42484a",
+                            "on-primary-fixed-variant": "#304b51",
+                            "error-container": "#93000a",
+                            "surface-container-low": "#171c21",
+                            "on-tertiary-container": "#809190",
+                            "secondary-fixed": "#c7e7fd",
+                            "surface-container-lowest": "#0a0f13",
+                            "on-tertiary": "#233333",
+                            "on-tertiary-fixed": "#0e1e1e",
+                            "inverse-primary": "#486369",
+                            "tertiary": "#b8cac9",
+                            "on-surface-variant": "#c1c7c9",
+                            "on-primary-container": "#769299",
+                            "surface": "#0f1419",
+                            "on-surface": "#dee3ea",
+                            "background": "#0f1419",
+                            "on-secondary": "#133445",
+                            "on-error": "#690005",
+                            "primary-fixed-dim": "#afcbd3",
+                            "secondary-fixed-dim": "#abcbe0",
+                            "on-primary-fixed": "#011f25",
+                            "on-secondary-fixed-variant": "#2b4a5c",
+                            "on-tertiary-fixed-variant": "#3a4a49",
+                            "tertiary-fixed": "#d4e6e5",
+                            "tertiary-container": "#192929",
+                            "inverse-surface": "#dee3ea",
+                            "outline": "#8b9294",
+                            "error": "#ffb4ab",
+                            "on-background": "#dee3ea",
+                            "surface-container-highest": "#30353b"
+                    },
+                    "borderRadius": {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "full": "9999px"
+                    },
+                    "spacing": {
+                            "margin-mobile": "16px",
+                            "gutter": "24px",
+                            "margin-desktop": "40px",
+                            "container-max": "1440px",
+                            "unit": "4px"
+                    },
+                    "fontFamily": {
+                            "headline-lg-mobile": ["Playfair Display"],
+                            "body-lg": ["Hanken Grotesk"],
+                            "display-lg": ["Playfair Display"],
+                            "code-block": ["JetBrains Mono"],
+                            "body-md": ["Hanken Grotesk"],
+                            "headline-lg": ["Playfair Display"],
+                            "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                            "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                            "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                            "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                            "code-block": ["14px", {"lineHeight": "1.7", "fontWeight": "400"}],
+                            "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                            "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                            "label-sm": ["13px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: 10px;
+        }
+        .ghost-border {
+            border: 1px solid rgba(175, 203, 211, 0.15); /* primary tint */
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(175, 203, 211, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-primary-container selection:text-primary">
+<!-- TopAppBar (Workspace Active) -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/10 flex justify-between items-center px-margin-desktop py-4 w-full flat no shadows">
+<div class="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary dark:text-primary-fixed">
+            Agent Room
+        </div>
+<nav class="hidden md:flex gap-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 cursor-pointer transition-all active:scale-95" href="#">Workspace</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-300 cursor-pointer transition-all active:scale-95" href="#">Memory</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-300 cursor-pointer transition-all active:scale-95" href="#">Resources</a>
+</nav>
+<div class="flex gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300 cursor-pointer transition-all active:scale-95 p-2 rounded-full ghost-border">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-300 cursor-pointer transition-all active:scale-95 p-2 rounded-full ghost-border">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Suppressed due to linear/transactional result view focus) -->
+<!-- BottomNavBar (Suppressed on Web/Desktop) -->
+<main class="flex-grow pt-32 pb-24 px-margin-desktop md:px-[15%] lg:px-[20%] xl:px-[25%] flex flex-col gap-12">
+<!-- Context Header -->
+<div class="flex flex-col gap-4 animate-[fadeIn_0.5s_ease-out_forwards] opacity-0" style="animation-delay: 0.1s;">
+<div class="flex items-center gap-3 text-secondary">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Synthesis Complete</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface">Optimizing Asynchronous Workflows in Distributed Node Environments</h1>
+</div>
+<!-- Main Answer Canvas -->
+<article class="bg-surface-container-low/50 backdrop-blur-xl rounded-xl p-8 md:p-12 ghost-border glow-effect animate-[slideUpFade_0.6s_ease-out_forwards] opacity-0 shadow-2xl relative overflow-hidden" style="animation-delay: 0.2s;">
+<!-- Atmospheric Gradient in background -->
+<div class="absolute -top-40 -right-40 w-96 h-96 bg-secondary-container/20 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="prose prose-invert max-w-none text-on-surface space-y-6 z-10 relative">
+<p class="font-body-lg text-body-lg leading-relaxed text-on-surface-variant">
+                    Based on the analysis of current bottleneck patterns in your distributed setup, the primary constraint stems from localized Event Loop starvation rather than network latency. Implementing a structured queue offloading strategy will yield the highest performance gain.
+                </p>
+<h3 class="font-headline-lg text-headline-lg text-secondary mt-10 mb-6">Core Recommendations</h3>
+<ul class="space-y-4 font-body-md text-body-md text-on-surface-variant list-none pl-0">
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary mt-1">bolt</span>
+<div>
+<strong class="text-on-surface">Implement Redis-backed Task Queues:</strong> Shift heavy computational tasks (like image processing or complex data aggregation) off the main Node process to worker threads managed via BullMQ or a similar robust queueing system.
+                        </div>
+</li>
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary mt-1">memory</span>
+<div>
+<strong class="text-on-surface">Optimize Connection Pooling:</strong> Standardize your database connection pool across all distributed nodes. Currently, burst traffic creates sporadic timeouts due to connection starvation. Set a minimum idle connection pool.
+                        </div>
+</li>
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary mt-1">layers</span>
+<div>
+<strong class="text-on-surface">Strategic Caching Layer:</strong> Introduce an aggressive caching strategy for non-volatile read queries at the edge.
+                        </div>
+</li>
+</ul>
+<div class="bg-surface-dim rounded-lg p-6 mt-8 font-code-block text-code-block text-tertiary border-l-4 border-primary">
+<div class="text-on-surface-variant text-xs mb-2 uppercase tracking-wide">Implementation Note</div>
+                    Ensure that worker nodes are isolated from API serving nodes to prevent CPU saturation from impacting response times.
+                </div>
+</div>
+</article>
+<!-- Lessons Remembered (Bento-style card) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-[slideUpFade_0.6s_ease-out_forwards] opacity-0" style="animation-delay: 0.3s;">
+<div class="md:col-span-3 bg-surface-container-high/40 rounded-xl p-6 ghost-border flex flex-col md:flex-row items-start md:items-center gap-6">
+<div class="flex-shrink-0 bg-primary-container p-3 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div class="flex-grow">
+<h4 class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-2">Lessons Remembered</h4>
+<ul class="list-disc pl-5 space-y-1 font-body-md text-body-md text-on-surface-variant">
+<li>Preference established for Redis over Memcached for queue architecture.</li>
+<li>Noted infrastructure constraint: max 4 worker nodes currently available.</li>
+</ul>
+</div>
+<button class="text-xs text-on-surface-variant hover:text-primary transition-colors py-2 px-4 rounded-full ghost-border whitespace-nowrap self-start md:self-center">
+                    View Memory Context
+                </button>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="flex flex-col sm:flex-row gap-4 mt-8 animate-[slideUpFade_0.6s_ease-out_forwards] opacity-0 justify-center" style="animation-delay: 0.4s;">
+<button class="bg-primary text-on-primary font-body-md text-body-md font-medium py-3 px-8 rounded-full hover:bg-primary-fixed transition-all active:scale-95 shadow-[0_0_15px_rgba(175,203,211,0.2)] flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg">chat</span>
+                Ask a follow-up
+            </button>
+<button class="bg-transparent border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-body-md text-body-md py-3 px-8 rounded-full transition-all active:scale-95 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg">add</span>
+                New question
+            </button>
+</div>
+</main>
+<style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body></html>

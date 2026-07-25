@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agent Room - Home / Ask</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#abcbe0",
+                        "surface-variant": "#30353b",
+                        "primary-fixed": "#cae8ef",
+                        "primary-container": "#0d2a30",
+                        "primary": "#afcbd3",
+                        "on-primary": "#19343a",
+                        "surface-container-high": "#252a30",
+                        "secondary-container": "#2b4a5c",
+                        "surface-tint": "#afcbd3",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#0f1419",
+                        "surface-bright": "#353a3f",
+                        "tertiary-fixed-dim": "#b8cac9",
+                        "surface-container": "#1b2025",
+                        "inverse-on-surface": "#2c3136",
+                        "on-secondary-container": "#9ab9ce",
+                        "on-secondary-fixed": "#001e2c",
+                        "outline-variant": "#42484a",
+                        "on-primary-fixed-variant": "#304b51",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#171c21",
+                        "on-tertiary-container": "#809190",
+                        "secondary-fixed": "#c7e7fd",
+                        "surface-container-lowest": "#0a0f13",
+                        "on-tertiary": "#233333",
+                        "on-tertiary-fixed": "#0e1e1e",
+                        "inverse-primary": "#486369",
+                        "tertiary": "#b8cac9",
+                        "on-surface-variant": "#c1c7c9",
+                        "on-primary-container": "#769299",
+                        "surface": "#0f1419",
+                        "on-surface": "#dee3ea",
+                        "background": "#0f1419",
+                        "on-secondary": "#133445",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#afcbd3",
+                        "secondary-fixed-dim": "#abcbe0",
+                        "on-primary-fixed": "#011f25",
+                        "on-secondary-fixed-variant": "#2b4a5c",
+                        "on-tertiary-fixed-variant": "#3a4a49",
+                        "tertiary-fixed": "#d4e6e5",
+                        "tertiary-container": "#192929",
+                        "inverse-surface": "#dee3ea",
+                        "outline": "#8b9294",
+                        "error": "#ffb4ab",
+                        "on-background": "#dee3ea",
+                        "surface-container-highest": "#30353b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Playfair Display"],
+                        "code-block": ["JetBrains Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Playfair Display"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-block": ["14px", { "lineHeight": "1.7", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(26, 31, 36, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .ghost-border {
+            border: 1px solid rgba(175, 203, 211, 0.15);
+        }
+        .input-glow:focus-within {
+            box-shadow: 0 0 20px rgba(175, 203, 211, 0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col relative overflow-hidden">
+<!-- Atmospheric Background (simulated with CSS for mobile) -->
+<div class="absolute inset-0 z-0 bg-gradient-to-br from-surface-container-highest/50 via-background to-primary-container/20"></div>
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+<div class="absolute bottom-0 left-0 w-80 h-80 bg-secondary-container/20 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/3 pointer-events-none"></div>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col z-10 p-margin-mobile relative h-full">
+<!-- Header / Brand -->
+<header class="pt-8 pb-12 flex justify-center">
+<h1 class="font-display-lg text-display-lg text-primary tracking-tighter">Agent Room</h1>
+</header>
+<!-- Spacer to push input to bottom/center -->
+<div class="flex-1"></div>
+<!-- Input Section -->
+<div class="w-full max-w-md mx-auto mb-8">
+<div class="glass-panel ghost-border rounded-xl p-4 input-glow transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+<textarea class="w-full bg-transparent border-none text-on-surface focus:ring-0 font-body-lg text-body-lg resize-none placeholder:text-on-surface-variant/50 min-h-[120px]" placeholder="How can I assist you today?"></textarea>
+<div class="flex justify-between items-end mt-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-lg">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<button class="bg-primary text-on-primary font-label-sm text-label-sm px-6 py-3 rounded-lg flex items-center space-x-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-300">
+<span>Ask</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Footer Link -->
+<footer class="pb-safe pt-4 flex justify-center">
+<a class="font-code-block text-code-block text-on-surface-variant hover:text-primary transition-colors flex items-center space-x-2" href="#">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>Developer mode</span>
+</a>
+</footer>
+</main>
+<!-- Bottom Navigation Bar (Semantic Shell - Home/Ask intent = Focus) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe pt-2 bg-surface-container-highest/90 backdrop-blur-lg rounded-t-xl border-t border-outline-variant/10 shadow-2xl">
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl py-1 px-3 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">filter_center_focus</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Focus</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-opacity active:scale-90 transition-transform py-1 px-3">
+<span class="material-symbols-outlined">travel_explore</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Research</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-opacity active:scale-90 transition-transform py-1 px-3">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">History</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-opacity active:scale-90 transition-transform py-1 px-3">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Profile</span>
+</button>
+</nav>
+<script>
+        // Adjust safe area padding for iOS devices
+        if (CSS.supports('padding-bottom: env(safe-area-inset-bottom)')) {
+            document.querySelectorAll('.pb-safe').forEach(el => {
+                el.style.paddingBottom = 'calc(env(safe-area-inset-bottom) + 16px)';
+            });
+        }
+    </script>
+</body></html>

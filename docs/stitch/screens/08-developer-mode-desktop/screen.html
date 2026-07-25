@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agent Room - Developer Mode</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary": "#abcbe0",
+                      "surface-variant": "#30353b",
+                      "primary-fixed": "#cae8ef",
+                      "primary-container": "#0d2a30",
+                      "primary": "#afcbd3",
+                      "on-primary": "#19343a",
+                      "surface-container-high": "#252a30",
+                      "secondary-container": "#2b4a5c",
+                      "surface-tint": "#afcbd3",
+                      "on-error-container": "#ffdad6",
+                      "surface-dim": "#0f1419",
+                      "surface-bright": "#353a3f",
+                      "tertiary-fixed-dim": "#b8cac9",
+                      "surface-container": "#1b2025",
+                      "inverse-on-surface": "#2c3136",
+                      "on-secondary-container": "#9ab9ce",
+                      "on-secondary-fixed": "#001e2c",
+                      "outline-variant": "#42484a",
+                      "on-primary-fixed-variant": "#304b51",
+                      "error-container": "#93000a",
+                      "surface-container-low": "#171c21",
+                      "on-tertiary-container": "#809190",
+                      "secondary-fixed": "#c7e7fd",
+                      "surface-container-lowest": "#0a0f13",
+                      "on-tertiary": "#233333",
+                      "on-tertiary-fixed": "#0e1e1e",
+                      "inverse-primary": "#486369",
+                      "tertiary": "#b8cac9",
+                      "on-surface-variant": "#c1c7c9",
+                      "on-primary-container": "#769299",
+                      "surface": "#0f1419",
+                      "on-surface": "#dee3ea",
+                      "background": "#0f1419",
+                      "on-secondary": "#133445",
+                      "on-error": "#690005",
+                      "primary-fixed-dim": "#afcbd3",
+                      "secondary-fixed-dim": "#abcbe0",
+                      "on-primary-fixed": "#011f25",
+                      "on-secondary-fixed-variant": "#2b4a5c",
+                      "on-tertiary-fixed-variant": "#3a4a49",
+                      "tertiary-fixed": "#d4e6e5",
+                      "tertiary-container": "#192929",
+                      "inverse-surface": "#dee3ea",
+                      "outline": "#8b9294",
+                      "error": "#ffb4ab",
+                      "on-background": "#dee3ea",
+                      "surface-container-highest": "#30353b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "gutter": "24px",
+                      "margin-desktop": "40px",
+                      "container-max": "1440px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": [
+                              "Playfair Display"
+                      ],
+                      "body-lg": [
+                              "Hanken Grotesk"
+                      ],
+                      "display-lg": [
+                              "Playfair Display"
+                      ],
+                      "code-block": [
+                              "JetBrains Mono"
+                      ],
+                      "body-md": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-lg": [
+                              "Playfair Display"
+                      ],
+                      "label-sm": [
+                              "JetBrains Mono"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "code-block": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.7",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        
+        /* Subtle scrollbar for dev panels */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline');
+        }
+
+        .ghost-border {
+            border: 1px solid rgba(175, 203, 211, 0.15); /* primary with low opacity */
+        }
+        
+        .panel-bg {
+            background-color: rgba(26, 31, 36, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(175, 203, 211, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(175, 203, 211, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(175, 203, 211, 0); }
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md min-h-screen flex flex-col md:flex-row overflow-hidden relative">
+<!-- Atmospheric background -->
+<div class="absolute inset-0 z-0 pointer-events-none opacity-30">
+<div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-primary-container blur-[120px]"></div>
+<div class="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-secondary-container blur-[150px]"></div>
+</div>
+<!-- SideNavBar (Developer Context) -->
+<nav class="hidden md:flex flex-col p-gutter space-y-4 bg-surface-container-low/80 backdrop-blur-2xl border-r border-outline-variant/10 fixed left-0 top-0 h-full w-64 z-40 ease-in-out duration-300">
+<div class="flex items-center space-x-3 mb-8">
+<div class="w-10 h-10 rounded-lg overflow-hidden ghost-border flex items-center justify-center bg-surface-container">
+<span class="material-symbols-outlined text-primary" data-icon="memory">memory</span>
+</div>
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary text-xl">System-1</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary pulse-dot"></span> Technical Serenity Active
+                </p>
+</div>
+</div>
+<div class="flex-1 space-y-2">
+<a class="flex items-center space-x-3 p-3 rounded-lg bg-surface-variant/20 hover:bg-surface-variant/20 transition-all font-code-block text-code-block text-on-surface-variant group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="terminal">terminal</span>
+<span>Environment</span>
+</a>
+<a class="flex items-center space-x-3 p-3 rounded-lg text-primary font-bold bg-secondary-container/30 font-code-block text-code-block group" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="list_alt">list_alt</span>
+<span>Logs</span>
+</a>
+<a class="flex items-center space-x-3 p-3 rounded-lg hover:bg-surface-variant/20 transition-all font-code-block text-code-block text-on-surface-variant group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="speed">speed</span>
+<span>Performance</span>
+</a>
+<a class="flex items-center space-x-3 p-3 rounded-lg hover:bg-surface-variant/20 transition-all font-code-block text-code-block text-on-surface-variant group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="memory">memory</span>
+<span>State</span>
+</a>
+</div>
+<div class="mt-auto space-y-4">
+<button class="w-full py-2 px-4 rounded border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/50 transition-colors font-code-block text-code-block flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span>
+                Export Session
+            </button>
+<a class="flex items-center space-x-3 p-3 rounded-lg hover:bg-surface-variant/20 transition-all font-code-block text-code-block text-on-surface-variant group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="help">help</span>
+<span>Documentation</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 relative z-10 h-screen flex flex-col p-margin-mobile md:p-margin-desktop overflow-hidden">
+<!-- Header / Top Bar -->
+<header class="flex justify-between items-center mb-6">
+<div class="flex items-center gap-4">
+<h2 class="font-headline-lg text-headline-lg text-primary">Developer Mode</h2>
+<span class="px-2 py-1 rounded bg-error-container/20 text-error border border-error/20 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> Live Data
+                </span>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container ghost-border hover:bg-surface-variant transition-colors text-on-surface font-label-sm text-label-sm group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform" data-icon="arrow_back">arrow_back</span>
+                Return to User Mode
+            </button>
+</header>
+<!-- Bento Grid Layout for Developer Panels -->
+<div class="grid grid-cols-1 md:grid-cols-12 grid-rows-12 gap-gutter flex-1 min-h-0 overflow-y-auto pb-safe">
+<!-- Raw Events Stream (Large vertical panel) -->
+<section class="col-span-1 md:col-span-4 row-span-1 md:row-span-12 panel-bg ghost-border rounded-xl flex flex-col overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-code-block text-code-block text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="data_stream">drive_file_rename_outline</span>
+                        Raw Events
+                    </h3>
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-sm">pause</span></button>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-sm">clear_all</span></button>
+</div>
+</div>
+<div class="flex-1 p-4 overflow-y-auto font-code-block text-code-block text-sm space-y-3">
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70">[10:42:01]</span>
+<span class="text-secondary">SYS_INIT</span>
+<span class="truncate">Workspace environment loaded.</span>
+</div>
+<div class="flex gap-2 text-on-surface">
+<span class="text-tertiary opacity-70">[10:42:05]</span>
+<span class="text-primary">USER_REQ</span>
+<span class="truncate">Query: "Analyze Q3 user engagement"</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70">[10:42:05]</span>
+<span class="text-secondary">PARSE_START</span>
+<span class="truncate">Extracting intent and entities...</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70">[10:42:06]</span>
+<span class="text-secondary">PARSE_END</span>
+<span class="truncate">Intent: ANALYZE_METRIC. Entities: [Q3, user_engagement]</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70">[10:42:06]</span>
+<span class="text-primary-fixed">QUERY_GEN</span>
+<span class="truncate">Constructing datastore query...</span>
+</div>
+<div class="flex gap-2 text-error">
+<span class="text-tertiary opacity-70">[10:42:07]</span>
+<span class="text-error">WARN_AMBIG</span>
+<span class="truncate">Multiple definitions found for "user_engagement".</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70">[10:42:08]</span>
+<span class="text-secondary">RES_START</span>
+<span class="truncate">Resolving ambiguity via context...</span>
+</div>
+<div class="flex gap-2 text-on-surface-variant">
+<span class="text-tertiary opacity-70 animate-pulse">[10:42:09]</span>
+<span class="text-secondary animate-pulse">FETCHING</span>
+<span class="truncate animate-pulse">Awaiting datastore response...</span>
+</div>
+</div>
+</section>
+<!-- Mode JSON (Top Right) -->
+<section class="col-span-1 md:col-span-8 row-span-1 md:row-span-6 panel-bg ghost-border rounded-xl flex flex-col overflow-hidden">
+<div class="p-3 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-code-block text-code-block text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="code">code</span>
+                        State.JSON
+                    </h3>
+<span class="text-xs font-code-block text-on-surface-variant">Read-only</span>
+</div>
+<div class="flex-1 p-4 overflow-y-auto bg-surface-container-lowest/50 font-code-block text-code-block text-sm">
+<pre class="text-on-surface-variant"><code>{
+  <span class="text-secondary">"session_id"</span>: <span class="text-primary-fixed">"agnt_8f92a1b"</span>,
+  <span class="text-secondary">"active_mode"</span>: <span class="text-primary-fixed">"analytical"</span>,
+  <span class="text-secondary">"context_window"</span>: {
+    <span class="text-secondary">"tokens_used"</span>: <span class="text-tertiary">14052</span>,
+    <span class="text-secondary">"limit"</span>: <span class="text-tertiary">32000</span>,
+    <span class="text-secondary">"utilization"</span>: <span class="text-tertiary">0.439</span>
+  },
+  <span class="text-secondary">"current_task"</span>: {
+    <span class="text-secondary">"id"</span>: <span class="text-primary-fixed">"tsk_metrics_q3"</span>,
+    <span class="text-secondary">"status"</span>: <span class="text-primary-fixed">"resolving_ambiguity"</span>,
+    <span class="text-secondary">"confidence_score"</span>: <span class="text-tertiary">0.87</span>
+  },
+  <span class="text-secondary">"plugins_active"</span>: [
+    <span class="text-primary-fixed">"datastore_access"</span>,
+    <span class="text-primary-fixed">"chart_renderer"</span>
+  ]
+}</code></pre>
+</div>
+</section>
+<!-- Ambiguity / Queries (Middle Right) -->
+<section class="col-span-1 md:col-span-4 row-span-1 md:row-span-6 panel-bg ghost-border rounded-xl flex flex-col overflow-hidden">
+<div class="p-3 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-code-block text-code-block text-error flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="alt_route">alt_route</span>
+                        Ambiguity Resolution
+                    </h3>
+</div>
+<div class="flex-1 p-4 overflow-y-auto space-y-4">
+<div class="p-3 rounded bg-surface-container border border-outline-variant/30">
+<div class="font-code-block text-code-block text-xs text-on-surface-variant mb-1">Entity Conflict Detected</div>
+<div class="font-body-md text-body-md text-on-surface mb-2">"user_engagement"</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2 rounded bg-surface-variant/30 border border-primary/20">
+<span class="font-code-block text-code-block text-sm text-primary">DAU / MAU Ratio</span>
+<span class="font-code-block text-code-block text-xs text-on-surface-variant">80% prob</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-container border border-outline-variant/10 opacity-50">
+<span class="font-code-block text-code-block text-sm text-on-surface">Time in App</span>
+<span class="font-code-block text-code-block text-xs text-on-surface-variant">20% prob</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Sources & Evidence (Bottom Right) -->
+<section class="col-span-1 md:col-span-4 row-span-1 md:row-span-6 panel-bg ghost-border rounded-xl flex flex-col overflow-hidden">
+<div class="p-3 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-code-block text-code-block text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="source">source</span>
+                        Sources &amp; Evidence
+                    </h3>
+</div>
+<div class="flex-1 p-4 overflow-y-auto space-y-3">
+<a class="block p-3 rounded bg-surface-container border border-outline-variant/20 hover:border-primary/40 transition-colors group" href="#">
+<div class="flex items-start justify-between mb-1">
+<span class="font-code-block text-code-block text-sm text-secondary group-hover:text-primary transition-colors">db_analytics.users_q3</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="open_in_new">open_in_new</span>
+</div>
+<div class="font-code-block text-code-block text-xs text-on-surface-variant truncate">SELECT count(distinct id) FROM logs WHERE...</div>
+</a>
+<a class="block p-3 rounded bg-surface-container border border-outline-variant/20 hover:border-primary/40 transition-colors group" href="#">
+<div class="flex items-start justify-between mb-1">
+<span class="font-code-block text-code-block text-sm text-secondary group-hover:text-primary transition-colors">doc_internal_definitions.md</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="open_in_new">open_in_new</span>
+</div>
+<div class="font-code-block text-code-block text-xs text-on-surface-variant truncate">Line 42: "Engagement is formally defined as..."</div>
+</a>
+</div>
+</section>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,238 @@
+{
+  "name": "projects/13263085954174830533",
+  "title": "Dynamic Agent Room",
+  "visibility": "PRIVATE",
+  "createTime": "2026-07-25T11:15:17.014411Z",
+  "updateTime": "2026-07-25T11:20:23.324146Z",
+  "projectType": "TEXT_TO_UI_PRO",
+  "thumbnailScreenshot": {
+    "name": "projects/13263085954174830533/files/05ddcca97c684d92817b5d559a22bb83",
+    "downloadUrl": "https://lh3.googleusercontent.com/aida/AP1WRLvo-nt-OmMd0ks8KhVMF4pwtDAe7YsSULYW6iC5f_3VSFOdAKEFSgMrweiZrHZ32-z_kqf1JyKJ9-LBGijRharhRoq4hF8iermXgYW8xutFqiEb5YI-YR5BqUeVZzBS4vZu7mTgPJBtEPwm25ZsMJqZCDV4Mi1lR9P3wd8F5bx-1tUCSqPyCOkQ87a910OmOTOd5OYs4DbUTW4IbL9TU1PrxkH0JFIUJg8xSzCriKqEHDfV05EaqvAb1OU"
+  },
+  "origin": "STITCH",
+  "deviceType": "MOBILE",
+  "designTheme": {
+    "colorMode": "DARK",
+    "font": "PLAYFAIR_DISPLAY",
+    "roundness": "ROUND_EIGHT",
+    "customColor": "#0d2a30",
+    "headlineFont": "PLAYFAIR_DISPLAY",
+    "bodyFont": "HANKEN_GROTESK",
+    "labelFont": "JETBRAINS_MONO",
+    "namedColors": {
+      "background": "#0f1419",
+      "error": "#ffb4ab",
+      "error_container": "#93000a",
+      "inverse_on_surface": "#2c3136",
+      "inverse_primary": "#486369",
+      "inverse_surface": "#dee3ea",
+      "on_background": "#dee3ea",
+      "on_error": "#690005",
+      "on_error_container": "#ffdad6",
+      "on_primary": "#19343a",
+      "on_primary_container": "#769299",
+      "on_primary_fixed": "#011f25",
+      "on_primary_fixed_variant": "#304b51",
+      "on_secondary": "#133445",
+      "on_secondary_container": "#9ab9ce",
+      "on_secondary_fixed": "#001e2c",
+      "on_secondary_fixed_variant": "#2b4a5c",
+      "on_surface": "#dee3ea",
+      "on_surface_variant": "#c1c7c9",
+      "on_tertiary": "#233333",
+      "on_tertiary_container": "#809190",
+      "on_tertiary_fixed": "#0e1e1e",
+      "on_tertiary_fixed_variant": "#3a4a49",
+      "outline": "#8b9294",
+      "outline_variant": "#42484a",
+      "primary": "#afcbd3",
+      "primary_container": "#0d2a30",
+      "primary_fixed": "#cae8ef",
+      "primary_fixed_dim": "#afcbd3",
+      "secondary": "#abcbe0",
+      "secondary_container": "#2b4a5c",
+      "secondary_fixed": "#c7e7fd",
+      "secondary_fixed_dim": "#abcbe0",
+      "surface": "#0f1419",
+      "surface_bright": "#353a3f",
+      "surface_container": "#1b2025",
+      "surface_container_high": "#252a30",
+      "surface_container_highest": "#30353b",
+      "surface_container_low": "#171c21",
+      "surface_container_lowest": "#0a0f13",
+      "surface_dim": "#0f1419",
+      "surface_tint": "#afcbd3",
+      "surface_variant": "#30353b",
+      "tertiary": "#b8cac9",
+      "tertiary_container": "#192929",
+      "tertiary_fixed": "#d4e6e5",
+      "tertiary_fixed_dim": "#b8cac9"
+    },
+    "designMd": "---\nname: Ethereal Logic\ncolors:\n  surface: '#0f1419'\n  surface-dim: '#0f1419'\n  surface-bright: '#353a3f'\n  surface-container-lowest: '#0a0f13'\n  surface-container-low: '#171c21'\n  surface-container: '#1b2025'\n  surface-container-high: '#252a30'\n  surface-container-highest: '#30353b'\n  on-surface: '#dee3ea'\n  on-surface-variant: '#c1c7c9'\n  inverse-surface: '#dee3ea'\n  inverse-on-surface: '#2c3136'\n  outline: '#8b9294'\n  outline-variant: '#42484a'\n  surface-tint: '#afcbd3'\n  primary: '#afcbd3'\n  on-primary: '#19343a'\n  primary-container: '#0d2a30'\n  on-primary-container: '#769299'\n  inverse-primary: '#486369'\n  secondary: '#abcbe0'\n  on-secondary: '#133445'\n  secondary-container: '#2b4a5c'\n  on-secondary-container: '#9ab9ce'\n  tertiary: '#b8cac9'\n  on-tertiary: '#233333'\n  tertiary-container: '#192929'\n  on-tertiary-container: '#809190'\n  error: '#ffb4ab'\n  on-error: '#690005'\n  error-container: '#93000a'\n  on-error-container: '#ffdad6'\n  primary-fixed: '#cae8ef'\n  primary-fixed-dim: '#afcbd3'\n  on-primary-fixed: '#011f25'\n  on-primary-fixed-variant: '#304b51'\n  secondary-fixed: '#c7e7fd'\n  secondary-fixed-dim: '#abcbe0'\n  on-secondary-fixed: '#001e2c'\n  on-secondary-fixed-variant: '#2b4a5c'\n  tertiary-fixed: '#d4e6e5'\n  tertiary-fixed-dim: '#b8cac9'\n  on-tertiary-fixed: '#0e1e1e'\n  on-tertiary-fixed-variant: '#3a4a49'\n  background: '#0f1419'\n  on-background: '#dee3ea'\n  surface-variant: '#30353b'\ntypography:\n  display-lg:\n    fontFamily: Playfair Display\n    fontSize: 48px\n    fontWeight: '700'\n    lineHeight: '1.1'\n    letterSpacing: -0.02em\n  headline-lg:\n    fontFamily: Playfair Display\n    fontSize: 32px\n    fontWeight: '600'\n    lineHeight: '1.2'\n  headline-lg-mobile:\n    fontFamily: Playfair Display\n    fontSize: 28px\n    fontWeight: '600'\n    lineHeight: '1.2'\n  body-lg:\n    fontFamily: Hanken Grotesk\n    fontSize: 18px\n    fontWeight: '400'\n    lineHeight: '1.6'\n  body-md:\n    fontFamily: Hanken Grotesk\n    fontSize: 16px\n    fontWeight: '400'\n    lineHeight: '1.5'\n  label-sm:\n    fontFamily: JetBrains Mono\n    fontSize: 13px\n    fontWeight: '500'\n    lineHeight: '1.2'\n    letterSpacing: 0.05em\n  code-block:\n    fontFamily: JetBrains Mono\n    fontSize: 14px\n    fontWeight: '400'\n    lineHeight: '1.7'\nrounded:\n  sm: 0.25rem\n  DEFAULT: 0.5rem\n  md: 0.75rem\n  lg: 1rem\n  xl: 1.5rem\n  full: 9999px\nspacing:\n  unit: 4px\n  gutter: 24px\n  margin-mobile: 16px\n  margin-desktop: 40px\n  container-max: 1440px\n---\n\n## Brand & Style\n\nThe design system is built for a \"Dynamic Agent Room,\" focusing on a calm, sophisticated, and intellectually stimulating environment. It targets power users, developers, and AI researchers who require deep focus. The emotional response is one of \"Technical Serenity\"\u2014a workspace that feels both high-performance and quiet.\n\nThe design style is a hybrid of **Minimalism** and **Soft Glassmorphism**. It eschews the common \"startup purple\" in favor of deep oceanic tones and atmospheric depth. Instead of flat grays, the interface uses \"textured light\"\u2014subtle gradients and backdrops that feel like looking through calibrated lenses. Elements are layered using translucent surfaces and soft blurs to maintain a sense of airiness despite a darker color palette.\n\n## Colors\n\nThe palette is rooted in **Deep Teal (#0D2A30)** and **Slate Blue (#7897AB)**, creating a professional and focused atmosphere. \n\n- **Primary**: Deep Teal, used for the main background and structural grounding.\n- **Secondary**: Slate Blue, used for inactive states, borders, and secondary text.\n- **Accent**: Ethereal Light (#E0F2F1), a crisp, mint-tinted white used for high-contrast highlights and primary buttons.\n- **Neutral**: Muted Charcoal (#1A1F24), used for surface layering and container backgrounds.\n\nAvoid any warm creams or terracotta. Grays must always be cool-toned, leaning toward blue or teal to maintain the \"textured light\" feel. Status indicators should use low-vibrancy greens and blues to avoid breaking the calm aesthetic.\n\n## Typography\n\nThis design system utilizes an expressive serif for headings to convey sophistication, contrasted with a sharp, contemporary sans-serif for functional UI.\n\n- **Headlines**: **Playfair Display** provides an editorial, refined feel. It should be used with tight tracking in large sizes.\n- **Body**: **Hanken Grotesk** offers a clean, modern geometric structure that ensures readability during long sessions.\n- **Labels & Code**: **JetBrains Mono** is used for technical metadata, developer panels, and status indicators to reinforce the \"Agent Room\" utility.\n\nTypography should favor generous line heights to maintain the \"Calm\" atmosphere. All caps should be reserved strictly for small labels using the mono font.\n\n## Layout & Spacing\n\nThe layout follows a **Fluid Grid** model with high internal margins to prevent visual clutter. \n\n- **Grid**: A 12-column system for desktop, 4-column for mobile.\n- **Rhythm**: Uses a 4px base unit. Component padding should lean towards \"spacious\" (e.g., 16px or 24px) rather than \"compact.\"\n- **Safe Areas**: Substantial \"breathing room\" (40px+) at the edges of the screen to isolate the workspace.\n- **Responsiveness**: On mobile, the editorial serif headings scale down significantly, and developer panels collapse into bottom sheets or full-screen overlays to preserve the focus on the central agent interaction.\n\n## Elevation & Depth\n\nHierarchy is established through **Glassmorphism** and **Tonal Layers** rather than heavy shadows.\n\n- **Surfaces**: Use semi-transparent backgrounds (e.g., `rgba(26, 31, 36, 0.7)`) with a `20px` backdrop-blur.\n- **Borders**: Instead of hard shadows, use \"Ghost Borders\"\u20141px solid strokes with very low opacity (10-15%) tinted with the primary teal.\n- **Glows**: High-priority elements (like active status indicators) use a very soft, diffused outer glow of the same color to simulate \"textured light\" emitting from the screen.\n- **Depth**: Background elements are slightly darker and more blurred, while active foreground elements are crisper and more opaque.\n\n## Shapes\n\nThe shape language is **Rounded**, balancing technical precision with organic comfort. \n\n- **Base Radius**: 0.5rem (8px) for standard inputs and small cards.\n- **Large Radius**: 1.5rem (24px) for the main chat bubbles/message turns and large containers.\n- **Pill**: Used exclusively for status badges and primary action buttons to make them instantly recognizable as interactive.\n\n## Components\n\n- **Message Turns**: AI responses feature a subtle gradient background (Deep Teal to slightly lighter Slate Blue) with a soft blur. User messages are outlined \"Ghost\" styles to maintain a clear visual dialogue.\n- **Buttons**: Primary buttons are the \"Ethereal Light\" color with dark text. Secondary buttons are transparent with a thin Slate Blue border.\n- **Input Fields**: Minimalist design. No background fill when inactive; only a bottom border that expands into a full \"Ghost\" frame on focus.\n- **Developer Panels**: Housed in semi-opaque containers on the right/left. Use mono-type for all content. Scrollbars should be thin and color-matched to the background.\n- **Status Indicators**: Small, pulsing \"textured light\" dots. Blue for processing, Teal for ready, and a soft muted Red for errors.\n- **Motion**: Every interaction must feel \"weighted\" but smooth. Use `cubic-bezier(0.22, 1, 0.36, 1)` for transitions. Elements should slide 4px up while fading in to create a \"reveal\" effect.",
+    "colorVariant": "FIDELITY",
+    "overridePrimaryColor": "#0d2a30",
+    "overrideSecondaryColor": "#7897ab",
+    "overrideTertiaryColor": "#e0f2f1",
+    "overrideNeutralColor": "#1a1f24",
+    "spacingScale": 2,
+    "typography": {
+      "body-lg": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": "18px",
+        "fontWeight": "400",
+        "lineHeight": "1.6"
+      },
+      "body-md": {
+        "fontFamily": "Hanken Grotesk",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "1.5"
+      },
+      "code-block": {
+        "fontFamily": "JetBrains Mono",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "1.7"
+      },
+      "display-lg": {
+        "fontFamily": "Playfair Display",
+        "fontSize": "48px",
+        "fontWeight": "700",
+        "lineHeight": "1.1",
+        "letterSpacing": "-0.02em"
+      },
+      "headline-lg": {
+        "fontFamily": "Playfair Display",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "1.2"
+      },
+      "headline-lg-mobile": {
+        "fontFamily": "Playfair Display",
+        "fontSize": "28px",
+        "fontWeight": "600",
+        "lineHeight": "1.2"
+      },
+      "label-sm": {
+        "fontFamily": "JetBrains Mono",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "lineHeight": "1.2",
+        "letterSpacing": "0.05em"
+      }
+    },
+    "spacing": {
+      "container-max": "1440px",
+      "gutter": "24px",
+      "margin-desktop": "40px",
+      "margin-mobile": "16px",
+      "unit": "4px"
+    },
+    "headlineFontFamily": "Playfair Display",
+    "bodyFontFamily": "Hanken Grotesk",
+    "labelFontFamily": "Jetbrains Mono"
+  },
+  "screenInstances": [
+    {
+      "id": "112268c227cd46fea49cfbbce4ca4614",
+      "sourceScreen": "projects/13263085954174830533/screens/112268c227cd46fea49cfbbce4ca4614",
+      "x": 6854,
+      "width": 1280,
+      "height": 1024
+    },
+    {
+      "id": "12bab4d1b6624745830d23a1658a7254",
+      "sourceScreen": "projects/13263085954174830533/screens/12bab4d1b6624745830d23a1658a7254",
+      "x": 11812,
+      "width": 1280,
+      "height": 1024
+    },
+    {
+      "id": "307a7a7a359e46b69e644fca39a26e26",
+      "sourceScreen": "projects/13263085954174830533/screens/307a7a7a359e46b69e644fca39a26e26",
+      "x": 5510,
+      "width": 1280,
+      "height": 1592
+    },
+    {
+      "id": "8da2d856fab8408ba90bf237272272c9",
+      "sourceScreen": "projects/13263085954174830533/screens/8da2d856fab8408ba90bf237272272c9",
+      "x": 9996,
+      "width": 390,
+      "height": 948
+    },
+    {
+      "id": "9d9f5465877f4535ab37738bb2e4030b",
+      "sourceScreen": "projects/13263085954174830533/screens/9d9f5465877f4535ab37738bb2e4030b",
+      "x": 8198,
+      "width": 1280,
+      "height": 1024
+    },
+    {
+      "id": "a2b0479250de4412b708a4737729022a",
+      "sourceScreen": "projects/13263085954174830533/screens/a2b0479250de4412b708a4737729022a",
+      "x": 4166,
+      "width": 1280,
+      "height": 1024
+    },
+    {
+      "id": "assets_4a29b942bb61434193e7372ed52d2606",
+      "width": 960,
+      "height": 540,
+      "sourceAsset": "assets/4a29b942bb61434193e7372ed52d2606",
+      "type": "DESIGN_SYSTEM_INSTANCE"
+    },
+    {
+      "id": "b6c4e48d7ad6483a8ec386bcbb9feca5",
+      "sourceScreen": "projects/13263085954174830533/screens/b6c4e48d7ad6483a8ec386bcbb9feca5",
+      "x": 10450,
+      "width": 390,
+      "height": 1138
+    },
+    {
+      "id": "bef08b5e271545d0a3796bc480c85dd6",
+      "sourceScreen": "projects/13263085954174830533/screens/bef08b5e271545d0a3796bc480c85dd6",
+      "x": 11358,
+      "width": 390,
+      "height": 1030
+    },
+    {
+      "id": "bf033d706adb45d58a6b74322be5411a",
+      "sourceScreen": "projects/13263085954174830533/screens/bf033d706adb45d58a6b74322be5411a",
+      "x": 10904,
+      "width": 390,
+      "height": 884
+    },
+    {
+      "id": "c2137a76a4674f3a97527fba9f8948be",
+      "sourceScreen": "projects/13263085954174830533/screens/c2137a76a4674f3a97527fba9f8948be",
+      "x": 1024,
+      "width": 390,
+      "height": 884
+    },
+    {
+      "id": "c9e37deeca46417e8c497e035e4fdd08",
+      "sourceScreen": "projects/13263085954174830533/screens/c9e37deeca46417e8c497e035e4fdd08",
+      "x": 9542,
+      "width": 390,
+      "height": 906
+    },
+    {
+      "id": "dc6462c960604c70b77eb5e45e320193",
+      "sourceScreen": "projects/13263085954174830533/screens/dc6462c960604c70b77eb5e45e320193",
+      "x": 2822,
+      "width": 1280,
+      "height": 1024
+    },
+    {
+      "id": "eb8b1536b353449fb508c8d30afedbea",
+      "sourceScreen": "projects/13263085954174830533/screens/eb8b1536b353449fb508c8d30afedbea",
+      "x": 1478,
+      "width": 1280,
+      "height": 1264
+    }
+  ],
+  "metadata": {
+    "userRole": "OWNER"
+  }
+}

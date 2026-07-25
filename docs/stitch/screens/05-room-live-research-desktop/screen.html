@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agent Room - Research</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#abcbe0",
+                        "surface-variant": "#30353b",
+                        "primary-fixed": "#cae8ef",
+                        "primary-container": "#0d2a30",
+                        "primary": "#afcbd3",
+                        "on-primary": "#19343a",
+                        "surface-container-high": "#252a30",
+                        "secondary-container": "#2b4a5c",
+                        "surface-tint": "#afcbd3",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#0f1419",
+                        "surface-bright": "#353a3f",
+                        "tertiary-fixed-dim": "#b8cac9",
+                        "surface-container": "#1b2025",
+                        "inverse-on-surface": "#2c3136",
+                        "on-secondary-container": "#9ab9ce",
+                        "on-secondary-fixed": "#001e2c",
+                        "outline-variant": "#42484a",
+                        "on-primary-fixed-variant": "#304b51",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#171c21",
+                        "on-tertiary-container": "#809190",
+                        "secondary-fixed": "#c7e7fd",
+                        "surface-container-lowest": "#0a0f13",
+                        "on-tertiary": "#233333",
+                        "on-tertiary-fixed": "#0e1e1e",
+                        "inverse-primary": "#486369",
+                        "tertiary": "#b8cac9",
+                        "on-surface-variant": "#c1c7c9",
+                        "on-primary-container": "#769299",
+                        "surface": "#0f1419",
+                        "on-surface": "#dee3ea",
+                        "background": "#0f1419",
+                        "on-secondary": "#133445",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#afcbd3",
+                        "secondary-fixed-dim": "#abcbe0",
+                        "on-primary-fixed": "#011f25",
+                        "on-secondary-fixed-variant": "#2b4a5c",
+                        "on-tertiary-fixed-variant": "#3a4a49",
+                        "tertiary-fixed": "#d4e6e5",
+                        "tertiary-container": "#192929",
+                        "inverse-surface": "#dee3ea",
+                        "outline": "#8b9294",
+                        "error": "#ffb4ab",
+                        "on-background": "#dee3ea",
+                        "surface-container-highest": "#30353b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Playfair Display"],
+                        "code-block": ["JetBrains Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Playfair Display"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-block": ["14px", { "lineHeight": "1.7", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .ghost-border { border: 1px solid rgba(175, 203, 211, 0.15); }
+        .glow-active { box-shadow: 0 0 15px rgba(171, 203, 224, 0.4); } /* Secondary color glow for processing */
+        
+        @keyframes pulse-processing {
+            0% { opacity: 0.5; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.5; transform: scale(0.95); }
+        }
+        .animate-pulse-processing {
+            animation: pulse-processing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        .source-accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .source-accordion-content.open {
+            grid-template-rows: 1fr;
+        }
+        .source-accordion-inner {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen overflow-hidden selection:bg-primary-container selection:text-primary">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/10 flex justify-between items-center px-margin-desktop py-4 w-full">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-bold tracking-tighter text-primary dark:text-primary-fixed">Agent Room</span>
+</div>
+<nav class="hidden md:flex gap-8">
+<!-- Active: Workspace -->
+<a class="text-primary font-bold border-b-2 border-primary pb-1 cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300" href="#">Workspace</a>
+<a class="text-on-surface-variant font-medium cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300" href="#">Memory</a>
+<a class="text-on-surface-variant font-medium cursor-pointer transition-all active:scale-95 hover:text-primary transition-colors duration-300" href="#">Resources</a>
+</nav>
+<div class="flex items-center gap-4 text-primary">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-fixed transition-colors">settings</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-fixed transition-colors" data-weight="fill" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col p-gutter space-y-4 fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low/80 backdrop-blur-2xl border-r border-outline-variant/10 pt-[88px]">
+<div class="mb-8 px-2 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full overflow-hidden ghost-border flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A macro shot of a sleek, futuristic metallic sphere with glowing cyan accents, acting as an AI avatar representation against a pure black background. Deep cinematic lighting, minimalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDA2ycGE8G7q3T6ABkfQ0UAupmSp4zMgZ6swrb56ALUctAwODGEs58sGhJGDYDklRzD_ygH3oCU4pZcUfAaBASeQHCsUeisNoUjg_MLBa8VAqQ9Yh18sWyhUnPpVXTmFIe_Xv5L2dmw0YckQIqi3DkULpmrwH3vn5bos4ELt8KVmsqSwfdoZTUagyGW1HMHFdXUlTwQGgJ-QdsnV8zP4K9ywrPUCPwdkLOrQMfQsjyf4B-eGwJIvzfjnMuf6_c6Dg-xofnmGs5yJl9a"/>
+</div>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary text-[20px]">System-1</h2>
+<p class="font-code-block text-code-block text-[11px] text-tertiary">Technical Serenity Active</p>
+</div>
+</div>
+<nav class="flex-1 space-y-2">
+<!-- Active: Environment (Representing the room context) -->
+<a class="flex items-center gap-3 px-4 py-2 text-primary font-bold bg-secondary-container/30 rounded-lg ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+<span class="font-code-block text-code-block">Environment</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-code-block hover:bg-surface-variant/20 transition-all ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">list_alt</span>
+<span class="font-code-block text-code-block">Logs</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-code-block hover:bg-surface-variant/20 transition-all ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+<span class="font-code-block text-code-block">Performance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-code-block hover:bg-surface-variant/20 transition-all ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">memory</span>
+<span class="font-code-block text-code-block">State</span>
+</a>
+</nav>
+<div class="mt-auto space-y-4">
+<button class="w-full py-2 px-4 rounded-lg ghost-border text-on-surface-variant hover:text-primary hover:border-primary/50 transition-all font-code-block text-code-block flex justify-center">
+                Export Session
+            </button>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-code-block hover:bg-surface-variant/20 transition-all ease-in-out duration-300" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+<span class="font-code-block text-code-block">Documentation</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-0 md:ml-64 pt-[88px] h-screen flex flex-col relative bg-surface-lowest">
+<!-- Atmospheric Background Element -->
+<div class="absolute inset-0 z-0 pointer-events-none opacity-20" style="background: radial-gradient(circle at 50% 20%, var(--tw-colors-primary-container) 0%, transparent 60%);"></div>
+<div class="flex-1 flex flex-col max-w-4xl w-full mx-auto p-margin-desktop relative z-10">
+<!-- Room Header & Status -->
+<div class="mb-8">
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2">Research Directive</h1>
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse-processing glow-active"></div>
+<span class="font-label-sm text-label-sm text-secondary">Checking sources, then discussing.</span>
+</div>
+</div>
+<!-- Collapsible Sources Section -->
+<div class="mb-6 rounded-xl border ghost-border bg-surface-container/40 backdrop-blur-md overflow-hidden">
+<button class="w-full flex items-center justify-between p-4 hover:bg-surface-variant/20 transition-colors focus:outline-none group" id="sources-toggle">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">library_books</span>
+<span class="font-code-block text-code-block text-on-surface-variant group-hover:text-primary transition-colors">Sources used (3)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transform transition-transform duration-300" id="sources-chevron">expand_more</span>
+</button>
+<div class="source-accordion-content" id="sources-content">
+<div class="source-accordion-inner px-4 pb-4">
+<div class="pt-2 border-t border-outline-variant/10 flex flex-col gap-2">
+<a class="flex items-start gap-3 p-2 rounded-lg hover:bg-surface-variant/30 transition-colors group" href="#">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">article</span>
+<div>
+<p class="font-body-md text-[14px] text-secondary group-hover:text-primary-fixed transition-colors">Attention Is All You Need (Vaswani et al., 2017)</p>
+<p class="font-code-block text-[11px] text-on-surface-variant/60">arxiv.org/pdf/1706.03762.pdf</p>
+</div>
+</a>
+<a class="flex items-start gap-3 p-2 rounded-lg hover:bg-surface-variant/30 transition-colors group" href="#">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">dataset</span>
+<div>
+<p class="font-body-md text-[14px] text-secondary group-hover:text-primary-fixed transition-colors">Internal Knowledge Graph: Node Alpha-7</p>
+<p class="font-code-block text-[11px] text-on-surface-variant/60">local://workspace/data/alpha-7</p>
+</div>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Conversation Timeline -->
+<div class="flex-1 overflow-y-auto pr-4 space-y-6 scrollbar-thin scrollbar-thumb-surface-variant scrollbar-track-transparent pb-32">
+<!-- User Message -->
+<div class="flex justify-end">
+<div class="max-w-[80%] rounded-2xl p-5 border ghost-border bg-surface-container-low/50 backdrop-blur-sm">
+<p class="font-body-lg text-body-lg text-on-surface">Analyze the structural differences between standard transformer architectures and the modified sparse-attention models we discussed last week.</p>
+</div>
+</div>
+<!-- Agent Message (Processing State) -->
+<div class="flex justify-start">
+<div class="max-w-[80%] rounded-2xl p-5 bg-gradient-to-br from-primary-container/80 to-surface-container-high/80 backdrop-blur-md ghost-border relative overflow-hidden">
+<!-- Subtle background texture/glow for Agent -->
+<div class="absolute -top-10 -left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
+<div class="relative z-10 space-y-4">
+<p class="font-body-lg text-body-lg text-primary-fixed">Analyzing structural divergences. Accessing historical context from previous session...</p>
+<!-- Placeholder for incoming stream -->
+<div class="flex gap-1.5 mt-2">
+<div class="w-1.5 h-1.5 rounded-full bg-primary-fixed/50 animate-bounce" style="animation-delay: 0ms;"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary-fixed/50 animate-bounce" style="animation-delay: 150ms;"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-primary-fixed/50 animate-bounce" style="animation-delay: 300ms;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Input Area (Fixed at bottom of main content) -->
+<div class="absolute bottom-0 left-0 w-full p-margin-desktop pt-8 bg-gradient-to-t from-surface-lowest via-surface-lowest to-transparent z-20">
+<div class="max-w-4xl mx-auto relative">
+<div class="relative flex items-end">
+<textarea class="w-full bg-surface-container/50 border-b border-outline-variant/30 text-on-surface font-body-md text-body-md rounded-t-xl px-4 pt-4 pb-12 focus:outline-none focus:border-primary focus:ring-0 resize-none transition-colors backdrop-blur-sm ghost-border" placeholder="Provide additional context..." rows="1"></textarea>
+<div class="absolute bottom-3 right-3 flex gap-2">
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined text-[20px]">attach_file</span>
+</button>
+<button class="p-2 rounded-lg text-background bg-primary-fixed hover:bg-primary transition-all">
+<span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Simple accordion logic for Sources
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('sources-toggle');
+            const content = document.getElementById('sources-content');
+            const chevron = document.getElementById('sources-chevron');
+
+            toggleBtn.addEventListener('click', () => {
+                content.classList.toggle('open');
+                if (content.classList.contains('open')) {
+                    chevron.style.transform = 'rotate(180deg)';
+                } else {
+                    chevron.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+    </script>
+</body></html>

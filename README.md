@@ -1,39 +1,111 @@
 # Dynamic Agent Room
 
-Dynamic Python runtime for a live multi-agent room using:
+A thinking-first multi-agent runtime that creates a **temporary specialist room** for the user’s task — not a fixed pipeline of hardcoded agents.
 
-- OmniRoute as the LLM gateway
-- PostgreSQL as an event bus and persistence layer
-- SearXNG for open-source web search
-- FastAPI + WebSocket backend for live streaming
-- React UI for real-time visibility into agent flow
-- CLI and web entrypoints
+Roles are generated from context. Web research is optional. Useful lessons are stored as reusable memory.
 
-## What It Does
+## What this product is
 
-1. Reads a user task from the CLI.
-2. Uses an `AmbiguityDetector` to resolve unclear terms before search.
-3. Uses a `SearchQueryPlanner` to generate focused SearXNG queries.
-4. Searches the web through local SearXNG.
-5. Fetches top pages and extracts evidence through the configured LLM gateway.
-6. Uses a `ContextAnalyzer` to detect domain, phase, complexity, and risks.
-7. Uses an `AgentFactory` to dynamically generate 3 to 5 temporary agents.
-8. Runs 3 discussion rounds through a Postgres-backed event bus.
-9. Uses a `MemoryObserver` to extract up to 3 reusable lessons.
-10. Uses a `Synthesizer` to produce the final answer.
-11. Prints ambiguity, queries, sources, evidence, context, agents, discussion summary, memories, and final answer.
+Most agent demos are:
 
-The runtime is dynamic because agent roles are generated from task context instead of being hardcoded in Python.
+- static agents (Builder, Critic, Reviewer forever)
+- fixed flow
+- search on every request
 
-## Project Structure
+This system aims to be:
+
+- **dynamic roles** — generated for the current domain and phase
+- **evolving workflow** — mode decides how heavy the run should be
+- **persistent learning** — lessons, not raw chat dumps
+- **human-like routing** — think first; research only when needed
+
+## Core principle
+
+Agents should not be hardcoded. A Product Thinker, Security Reviewer, or Test Engineer may appear when the phase calls for them — but those names come from context, not from a permanent roster in Python.
+
+## Core workflow
+
+```text
+User input
+  -> Interaction / epistemic mode detection
+       |-- direct   -> short answer (no room, no search)
+       |-- clarify  -> one clarifying question (stop)
+       |-- think    -> memory -> context -> agent factory -> room -> memory write -> answer
+       |-- research -> ambiguity -> web search evidence -> memory -> context -> factory -> room -> answer
+```
+
+### Interaction modes
+
+| Mode | When | What happens |
+|---|---|---|
+| `direct` | Greeting / trivial / no deliberation needed | One friendly reply |
+| `clarify` | Too ambiguous to proceed usefully | One precise question |
+| `think` | Planning, design, tradeoffs, coding help | Agent room **without** web search |
+| `research` | Needs facts, freshness, or external evidence | Ambiguity check → web search → evidence → room |
+
+### After a room opens
+
+1. Load recent reusable memories.
+2. Detect domain, SDLC-like phase, complexity, and risks.
+3. Build an adaptive **room plan** (agent count + proposal/reactive rounds).
+4. Create **1–N temporary agents** from that plan.
+5. Hybrid discussion over a Postgres-backed event bus:
+   - Round 1: agents propose **in parallel** (streamed as each finishes)
+   - Later rounds (if needed): a lean set of agents react **sequentially**
+6. Memory observer stores generalizable lessons.
+7. Synthesizer produces the final answer from the discussion.
+
+Complexity drives depth: low work often stops after the proposal round; medium/high may add one or two reactive rounds. Research remains optional and does not force a deep room by itself.
+
+Phases used today: `idea`, `requirements`, `clarification`, `system_design`, `implementation`, `testing`, `deployment`, `maintenance`.
+
+## Built now vs later
+
+**Built now**
+
+- Interaction mode gate before research
+- Research only on `research` mode
+- Adaptive room plan (hybrid parallel proposals + lean reactive rounds)
+- Stage timing telemetry in developer mode
+- Variable agent count
+- Recent memory read-back into factory / room / synthesizer
+- FastAPI + WebSocket streaming
+- React UI with user mode + developer mode (Stitch Ethereal Logic)
+- OmniRoute LLM gateway + DuckDuckGo web search (`ddgs`, no API key)
+
+**Not built yet** (tracked deliberately)
+
+See [docs/REMAINING_LAYERS.md](docs/REMAINING_LAYERS.md) for:
+
+- mid-discussion join / leave
+- enforcing exit / interrupt rules
+- phase re-detection mid-room
+- interrupt-driven speaking order (beyond hybrid defaults)
+- smarter memory retrieval
+- multi-turn clarification
+- mid-room “now we need research” re-checks
+- token streaming from OmniRoute
+
+## Platform
+
+- FastAPI backend
+- WebSocket streaming
+- PostgreSQL event / memory store
+- DuckDuckGo web search for research mode (`ddgs`)
+- PostgreSQL durable sessions + optional Valkey hot cache
+- React frontend (user + developer modes)
+- OpenAI-compatible LLM providers (Groq recommended for speed)
+
+## Project structure
 
 ```text
 dynamic-agent-room/
   README.md
-  requirements.txt
-  .env.example
-  app.py                # thin uvicorn entrypoint
-  main.py               # thin CLI entrypoint
+  docs/
+    REMAINING_LAYERS.md
+    stitch-ui-prompt.md
+  app.py
+  main.py
   adaptive_agent_room/
     api.py
     cli.py
@@ -42,17 +114,12 @@ dynamic-agent-room/
     models.py
     schema.sql
     llm/
-      client.py
     runtime/
       task_runner.py
       websocket_manager.py
     research/
-      ambiguity_detector.py
-      search_query_planner.py
-      web_search.py
-      page_fetcher.py
-      evidence_extractor.py
     agents/
+      interaction_mode.py   # control layer
       context_analyzer.py
       agent_factory.py
       agent_room.py
@@ -61,95 +128,100 @@ dynamic-agent-room/
   frontend/
 ```
 
-## Requirements
-
-- Python 3.11+
-- PostgreSQL running locally
-- OmniRoute installed and running locally
-- SearXNG running locally
-
 ## Setup
 
-1. Create the project virtual environment:
+### Requirements
+
+- Python 3.11+
+- PostgreSQL
+- OmniRoute running locally
+- Network access for DuckDuckGo search (`ddgs`) on `research` mode
+
+### Install
 
 ```bash
 uv venv --python 3.11
 source .venv/bin/activate
 uv sync
-```
-
-2. Copy the environment file:
-
-```bash
 cp .env.example .env
 ```
 
-For Homebrew PostgreSQL on macOS, the database role is often your macOS username rather than `postgres`.
-If needed, set `POSTGRES_USER` in `.env` to your local role name and leave `POSTGRES_PASSWORD` blank if your local setup does not require one.
-You can use either `DATABASE_URL` or the individual `POSTGRES_*` fields.
+For Homebrew PostgreSQL on macOS, `POSTGRES_USER` is often your macOS username. You can use `DATABASE_URL` or the individual `POSTGRES_*` fields.
 
-3. Create the PostgreSQL database:
+### Database
 
 ```bash
 createdb dynamic_agent_room
-```
-
-If you need a one-line PostgreSQL setup command with explicit user details:
-
-```bash
+# or:
 psql -U "$USER" -h localhost -d postgres -c "CREATE DATABASE dynamic_agent_room;"
 ```
 
-4. Install and start OmniRoute locally:
+### LLM provider (pick one)
+
+The backend speaks **OpenAI-compatible** chat APIs. For speed on free tiers, use **Groq** or **Cerebras**.
+
+| Provider | Free tier feel | Get a key |
+|---|---|---|
+| `groq` | Usually fastest for chat/agents | https://console.groq.com |
+| `cerebras` | Extremely high tokens/sec | https://cloud.cerebras.ai |
+| `gemini` | Strong free model (Flash) | https://aistudio.google.com |
+| `nvidia` | NVIDIA NIM catalog | https://build.nvidia.com |
+| `openrouter` | Many models, some free | https://openrouter.ai |
+| `huggingface` | HF Inference Router | https://huggingface.co/settings/tokens |
+| `omniroute` | Local gateway | `omniroute serve` |
 
 ```bash
-npm install -g omniroute
-omniroute serve
+# .env — fastest common setup
+LLM_PROVIDER=groq
+LLM_API_KEY=gsk_...
+# optional: LLM_MODEL=llama-3.3-70b-versatile
 ```
 
-5. Confirm OmniRoute is responding:
-
-```bash
-curl http://localhost:20128/v1/models
-```
-
-6. Run SearXNG locally with Docker:
-
-```bash
-docker run --rm -d \
-  --name searxng \
-  -p 8080:8080 \
-  -e BASE_URL=http://localhost:8080/ \
-  searxng/searxng
-```
-
-7. Set the base URL in `.env` if needed:
-
-```bash
-SEARXNG_BASE_URL=http://localhost:8080
-```
-
-8. Test the SearXNG endpoint:
-
-```bash
-curl "http://localhost:8080/search?q=apple+mac+history&format=json"
-```
-
-9. Set the LLM gateway in `.env` if needed:
+OmniRoute still works:
 
 ```bash
 LLM_PROVIDER=omniroute
 OMNIROUTE_BASE_URL=http://localhost:20128
-OMNIROUTE_MODEL=auto/chat
+OMNIROUTE_MODEL=auto/best-fast
 ```
 
-10. Start the FastAPI backend:
+### Chat sessions + Valkey
+
+Multi-turn chat is durable in **PostgreSQL** (`sessions`, `session_messages`).  
+**Valkey** (open-source Redis-compatible) is an optional hot cache for the active transcript.
+
+```bash
+docker run -d --name valkey -p 6379:6379 valkey/valkey:8
+# .env
+VALKEY_URL=redis://localhost:6379/0
+```
+
+API:
+
+- `POST /sessions` → create a chat session
+- `POST /sessions/{id}/messages` `{ "user_input": "..." }` → enqueue a turn
+- `GET /sessions/{id}/messages` → transcript (Valkey hit, Postgres fallback)
+- `POST /tasks` still works for CLI/dev and also creates a session
+
+If Valkey is down, chat continues with Postgres only.
+
+DynamoDB is not used (not open source).
+
+### Web research
+
+Research mode uses DuckDuckGo through the open `ddgs` package — no API key and no local search container.
+
+When a site blocks page fetches, the room keeps the search snippets as evidence instead of spamming fetch errors.
+
+### Run
+
+Backend:
 
 ```bash
 uv run uvicorn app:app --reload --port 8000
 ```
 
-11. Start the React frontend:
+Frontend:
 
 ```bash
 cd frontend
@@ -159,81 +231,28 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-## How To Run
-
-### Backend
-
-```bash
-uv sync
-uv run uvicorn app:app --reload --port 8000
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### CLI
+CLI:
 
 ```bash
 uv run main.py
 ```
 
-Then enter a task when prompted.
+## Example behaviors
 
-## Example Run
+- `"hi"` → `direct` reply, no agents, no search
+- `"Help me think through MVP scope for a notes app"` → `think` room, no web search
+- `"What did Apple announce this week about Mac?"` → `research` then room
+- Vague one-word product asks → `clarify`
 
-```text
-Enter your task or question: Design an MVP architecture for a local AI note-taking app with offline search.
+## WebSocket event types
 
-============ Ambiguity Detection ============
-Ambiguity detected: False
-Possible meanings: none
-Likely meaning: local AI note-taking app with offline search
-Confidence: 0.91
-Should ask user: False
-Search hint: note-taking software architecture and offline search
+Live stream includes: `interaction_mode`, `room_plan`, `stage_timing`, `clarification`, `ambiguity_detection`, `search_query`, `search_result`, `evidence_item`, `context_detected`, `agent_created`, `agent_event`, `memory_saved`, `final_answer`, `error`.
 
-============ Search Queries ============
-- local AI note-taking app offline search architecture
-- offline-first note taking semantic search architecture
+Research-related events only appear on the `research` path.
 
-============ Top Sources ============
-- Example Source | https://example.com/notes-architecture
+## Database tables
 
-============ Evidence Items ============
-- Offline-first search systems usually separate metadata storage from full-text or semantic indexes. | source: https://example.com/notes-architecture | relevance: 0.88
-
-============ Detected Context ============
-Phase: architecture
-Domain: ai note-taking application
-Complexity: medium
-Risks: offline indexing quality, data privacy, local resource limits
-
-============ Created Agents ============
-- Blueprint | System Architect | Define the core architecture and component boundaries.
-- Shield | Security Reviewer | Identify privacy and local data handling risks.
-- Pipeline | Data Engineer | Define ingestion, storage, and retrieval flow.
-
-============ Discussion Summary ============
-Round 1 | Blueprint (System Architect) | proposal: Start with a CLI and modular services around ingestion, indexing, and search.
-Round 1 | Shield (Security Reviewer) | challenge: Avoid storing raw embeddings or notes without a local encryption plan.
-Round 1 | Pipeline (Data Engineer) | proposal: Use SQLite for metadata and a local vector index for semantic retrieval.
-...
-
-============ Saved Memories ============
-- heuristic | Start with modular local storage boundaries before optimizing the retrieval stack. | trigger: early architecture design | confidence: 0.82
-
-============ Final Answer ============
-Start with a simple modular architecture...
-```
-
-## Database Schema
-
-The app creates these tables from `schema.sql` on startup:
+Created from `schema.sql` on startup:
 
 - `tasks`
 - `research_queries`
@@ -244,15 +263,15 @@ The app creates these tables from `schema.sql` on startup:
 - `agent_memory`
 - `agents`
 
+## UI redesign note
+
+The current React UI is functional but still developer-leaning.
+A Google Stitch prompt for a user-friendly redesign lives at [docs/stitch-ui-prompt.md](docs/stitch-ui-prompt.md).
+Implement the polished frontend after those screens are generated.
+
 ## Notes
 
-- The event bus is implemented by writing and reading events from PostgreSQL.
-- Web research happens before context analysis and agent creation.
-- Agents receive evidence items and are instructed to separate evidence-backed facts, assumptions, and unknowns.
-- WebSocket events stream these message types live: `ambiguity_detection`, `search_query`, `search_result`, `evidence_item`, `context_detected`, `agent_created`, `agent_event`, `memory_saved`, `final_answer`, and `error`.
-- Search debugging is surfaced when SearXNG is missing, unreachable, non-JSON, empty, when page fetches fail, or when evidence extraction fails.
-- The runtime uses a provider abstraction, with OmniRoute as the default production path.
-- Guardrails are configurable in `.env`.
-- If the active model returns invalid JSON, the run fails fast so prompt tuning or model changes are easy.
-- `requirements.txt` is kept for compatibility, but the recommended workflow is `uv` via `pyproject.toml`.
-- On Homebrew PostgreSQL, `psql` may default to a database named after your user. If that database does not exist, connect explicitly with `-d postgres`.
+- The event bus is PostgreSQL: agents write/read `agent_events`.
+- Guardrails (`MAX_AGENTS`, `MAX_ROUNDS`, etc.) are configurable in `.env`.
+- Invalid LLM JSON fails fast to make prompt/model issues obvious.
+- `requirements.txt` remains for compatibility; preferred workflow is `uv` via `pyproject.toml`.

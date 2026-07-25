@@ -4,6 +4,23 @@ CREATE TABLE IF NOT EXISTS tasks (
     domain TEXT NOT NULL,
     phase TEXT NOT NULL,
     complexity TEXT NOT NULL,
+    session_id INTEGER,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS session_messages (
+    id SERIAL PRIMARY KEY,
+    session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    task_id INTEGER REFERENCES tasks(id) ON DELETE SET NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
@@ -76,6 +93,9 @@ CREATE TABLE IF NOT EXISTS evidence_items (
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- Migrations for existing databases created before sessions existed.
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS session_id INTEGER;
+
 CREATE INDEX IF NOT EXISTS idx_agent_events_task_round
     ON agent_events (task_id, round_number, created_at DESC);
 
@@ -93,3 +113,9 @@ CREATE INDEX IF NOT EXISTS idx_fetched_pages_task_id
 
 CREATE INDEX IF NOT EXISTS idx_evidence_items_task_id
     ON evidence_items (task_id);
+
+CREATE INDEX IF NOT EXISTS idx_session_messages_session_id
+    ON session_messages (session_id, created_at ASC, id ASC);
+
+CREATE INDEX IF NOT EXISTS idx_tasks_session_id
+    ON tasks (session_id);
