@@ -112,6 +112,8 @@ If you’re building multi-agent systems too, I’d love to hear how you decide 
 
 ---
 
+**Published:** https://pranavkrishna.hashnode.dev/building-a-thinking-first-multi-agent-room-not-another-fake-agent-demo
+
 **Repo:** https://github.com/pranavkrishnadanda/adaptive-agent-room
 
 **Tags:** AI, Multi-Agent Systems, LLM, Build In Public, Product Engineering, FastAPI, React, RAG, Web Search

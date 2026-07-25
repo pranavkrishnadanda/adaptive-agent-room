@@ -22,7 +22,10 @@ They were thin search results, bad page excerpts, and process memories that taug
 
 Next up: a stronger pluggable web search backend. Free DuckDuckGo is fine for an MVP — not for ChatGPT-like research quality.
 
-Building in public. Repo here:  
+Wrote it up here:  
+https://pranavkrishna.hashnode.dev/building-a-thinking-first-multi-agent-room-not-another-fake-agent-demo
+
+Repo:  
 https://github.com/pranavkrishnadanda/adaptive-agent-room
 
 If you’re building multi-agent systems: how do you decide answer now vs think first vs research first?
